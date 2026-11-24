@@ -44,7 +44,9 @@ src/
     mod.rs            # TexParser, TexElement enum, environment dispatch
     text.rs           # Raw text accumulation
     math.rs           # Inline and display math delimiter parsing
+    accents.rs        # Text accent composition -> precomposed Unicode
     commands.rs       # Backslash command handlers (sections, refs, footnotes, ...)
+    tests.rs          # Parser unit tests
   math/
     symbols.rs        # 618+ LaTeX-to-Unicode mappings
     scripts.rs        # Superscript/subscript Unicode conversion
@@ -64,6 +66,7 @@ src/
     diagnostics.rs    # Error/warning diagnostics
     completion.rs      # Autocomplete candidates
     hover.rs           # Hover documentation
+    positions.rs       # Source <-> AST position mapping
     symbols.rs         # Document symbol outline
   bin/                # rtex-lsp (feature: lsp); bench harness
 ```

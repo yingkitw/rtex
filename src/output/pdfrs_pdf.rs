@@ -284,7 +284,10 @@ impl ElementWriter {
     }
 
     fn push_plain(&mut self, text: &str) {
-        let normalized: String = text.chars().map(|c| if c == '\n' { ' ' } else { c }).collect();
+        let normalized: String = text
+            .chars()
+            .map(|c| if c == '\n' { ' ' } else { c })
+            .collect();
         if normalized.trim().is_empty() {
             return;
         }
@@ -465,9 +468,12 @@ fn push_tex_element(
         TexElement::Citation { keys, kind } => {
             let label = match kind.as_str() {
                 "nocite" => String::new(),
-                "parencite" | "autocite" | "autocite*" | "smartcite" => format!("({})", keys.join(", ")),
+                "parencite" | "autocite" | "autocite*" | "smartcite" => {
+                    format!("({})", keys.join(", "))
+                }
                 "footcite" | "fnotecite" => format!("[{}]", keys.join(", ")),
-                "citeauthor" | "citeauthor*" | "citeyear" | "citeyear*" | "citetitle" | "fullcite" | "notecite" | "volcite" => keys.join(", "),
+                "citeauthor" | "citeauthor*" | "citeyear" | "citeyear*" | "citetitle"
+                | "fullcite" | "notecite" | "volcite" => keys.join(", "),
                 "supercite" => format!("^{}", keys.join(", ")),
                 _ => format!("[{}]", keys.join(", ")),
             };
@@ -570,11 +576,10 @@ fn push_tex_element(
             "hrulefill" => {
                 writer.push_block(Element::HorizontalRule);
             }
-            "hspace" | "hspace*" | "vspace" | "vspace*"
-            | "footnotemark" | "cline" | "rule" | "linebreak" | "nopagebreak"
-            | "samepage" | "enlargethispage" | "raggedright" | "raggedleft"
-            | "centering" | "appendix" | "bibliography"
-            | "bibliographystyle" | "index" | "glossary" => {}
+            "hspace" | "hspace*" | "vspace" | "vspace*" | "footnotemark" | "cline" | "rule"
+            | "linebreak" | "nopagebreak" | "samepage" | "enlargethispage" | "raggedright"
+            | "raggedleft" | "centering" | "appendix" | "bibliography" | "bibliographystyle"
+            | "index" | "glossary" => {}
             // Text-mode horizontal spacing commands. In LaTeX these insert
             // real horizontal space; emitting nothing would concatenate
             // the surrounding words ("a\,b" → "ab"). Use Unicode spaces so
@@ -606,10 +611,11 @@ fn push_tex_element(
             "multicolumn" if args.len() >= 3 => {
                 writer.push_plain(&args[2]);
             }
-            "text" | "ensuremath" | "mbox" | "makebox" | "parbox"
-            | "textrm" | "textsf" | "textsl" | "textup" | "textmd"
-            | "textnormal" | "fbox" | "overline" | "footnotetext"
-            | "phantom" | "vphantom" | "hphantom" if !args.is_empty() => {
+            "text" | "ensuremath" | "mbox" | "makebox" | "parbox" | "textrm" | "textsf"
+            | "textsl" | "textup" | "textmd" | "textnormal" | "fbox" | "overline"
+            | "footnotetext" | "phantom" | "vphantom" | "hphantom"
+                if !args.is_empty() =>
+            {
                 writer.push_plain(&args[0]);
             }
             "SI" if args.len() >= 2 => {
@@ -978,7 +984,11 @@ mod tests {
             mapped.first(),
             Some(Element::Heading { level: 1, text }) if text == "My Doc"
         ));
-        assert!(mapped.iter().any(|e| paragraph_text(e).as_deref() == Some("Alice")));
+        assert!(
+            mapped
+                .iter()
+                .any(|e| paragraph_text(e).as_deref() == Some("Alice"))
+        );
     }
 
     #[test]
@@ -1014,17 +1024,17 @@ mod tests {
         let mut parser = crate::TexParser::new(content);
         let elements = parser.parse();
         let mapped = tex_to_pdfrs_document(&elements);
-        let has_rendered_math = mapped.iter().any(|e| {
-            paragraph_text(e).is_some_and(|t| t.contains('α') || t.contains('∑'))
-        });
+        let has_rendered_math = mapped
+            .iter()
+            .any(|e| paragraph_text(e).is_some_and(|t| t.contains('α') || t.contains('∑')));
         assert!(
             has_rendered_math,
             "expected rendered inline math, got: {mapped:?}"
         );
         assert!(
-            !mapped.iter().any(|e| {
-                paragraph_text(e).is_some_and(|t| t.contains('$'))
-            }),
+            !mapped
+                .iter()
+                .any(|e| { paragraph_text(e).is_some_and(|t| t.contains('$')) }),
             "literal $ delimiters should not appear in output"
         );
     }
@@ -1072,10 +1082,7 @@ mod tests {
         assert!(
             mapped
                 .iter()
-                .any(|e| matches!(
-                    e,
-                    Element::RichParagraph { .. }
-                )),
+                .any(|e| matches!(e, Element::RichParagraph { .. })),
             "expected inline rich/justified paragraphs for texttt/href"
         );
         let pdf = render_pdf_bytes(&elements, PdfRenderOptions::default()).unwrap();
@@ -1109,7 +1116,14 @@ mod tests {
     fn text_mode_spacing_inserts_space_not_concatenated() {
         // Regression: \, \: \; \  \quad \qquad produced no output, so
         // surrounding words concatenated ("Hello\,World" → "HelloWorld").
-        for cmd in ["comma", "semicolon", "colon", "control_space", "quad", "qquad"] {
+        for cmd in [
+            "comma",
+            "semicolon",
+            "colon",
+            "control_space",
+            "quad",
+            "qquad",
+        ] {
             let elements = vec![
                 TexElement::Text("Hello".to_string()),
                 TexElement::Command {
@@ -1248,7 +1262,9 @@ mod tests {
             kind: MathLineKind::Align,
         }];
         let mapped = tex_to_pdfrs_elements(&elements, None);
-        let block = mapped.iter().find(|e| matches!(e, Element::MathBlock { .. }));
+        let block = mapped
+            .iter()
+            .find(|e| matches!(e, Element::MathBlock { .. }));
         assert!(block.is_some(), "expected MathBlock for MathLines");
         if let Some(Element::MathBlock { expression }) = block {
             assert!(
@@ -1270,8 +1286,9 @@ mod tests {
             kind: MathLineKind::Align,
         }];
         let mapped = tex_to_pdfrs_elements(&elements, None);
-        if let Some(Element::MathBlock { expression }) =
-            mapped.iter().find(|e| matches!(e, Element::MathBlock { .. }))
+        if let Some(Element::MathBlock { expression }) = mapped
+            .iter()
+            .find(|e| matches!(e, Element::MathBlock { .. }))
         {
             assert!(
                 !expression.contains('&'),
@@ -1286,7 +1303,9 @@ mod tests {
             "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}".to_string(),
         )];
         let mapped = tex_to_pdfrs_elements(&elements, None);
-        let block = mapped.iter().find(|e| matches!(e, Element::MathBlock { .. }));
+        let block = mapped
+            .iter()
+            .find(|e| matches!(e, Element::MathBlock { .. }));
         assert!(block.is_some(), "expected MathBlock for pmatrix");
         if let Some(Element::MathBlock { expression }) = block {
             assert!(
@@ -1306,12 +1325,11 @@ mod tests {
 
     #[test]
     fn sqrt_passes_raw_to_pdfrs_for_vinculum() {
-        let elements = vec![TexElement::MathDisplay(
-            "\\sqrt{b^2 - 4ac}".to_string(),
-        )];
+        let elements = vec![TexElement::MathDisplay("\\sqrt{b^2 - 4ac}".to_string())];
         let mapped = tex_to_pdfrs_elements(&elements, None);
-        if let Some(Element::MathBlock { expression }) =
-            mapped.iter().find(|e| matches!(e, Element::MathBlock { .. }))
+        if let Some(Element::MathBlock { expression }) = mapped
+            .iter()
+            .find(|e| matches!(e, Element::MathBlock { .. }))
         {
             assert!(
                 expression.contains("\\sqrt"),
@@ -1320,4 +1338,3 @@ mod tests {
         }
     }
 }
-

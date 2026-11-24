@@ -22,7 +22,8 @@ fn doc(body: &str) -> String {
 
 fn assert_zip_contains(zip_bytes: &[u8], expected_file: &str, label: &str) {
     let cursor = Cursor::new(zip_bytes.to_vec());
-    let archive = ZipArchive::new(cursor).unwrap_or_else(|_| panic!("{} should be a valid zip", label));
+    let archive =
+        ZipArchive::new(cursor).unwrap_or_else(|_| panic!("{} should be a valid zip", label));
     let names: Vec<String> = (0..archive.len())
         .filter_map(|i| archive.file_names().nth(i).map(|n| n.to_string()))
         .collect();
@@ -74,7 +75,10 @@ fn docx_renders_text_content() {
         .expect("document.xml should exist");
     let mut content = String::new();
     std::io::Read::read_to_string(&mut doc_xml, &mut content).unwrap();
-    assert!(content.contains("Visible DOCX text."), "DOCX should contain body text");
+    assert!(
+        content.contains("Visible DOCX text."),
+        "DOCX should contain body text"
+    );
 }
 
 // ==================== EPUB Tests ====================
@@ -123,7 +127,11 @@ fn epub_renders_text_content() {
     let mut archive = ZipArchive::new(cursor).expect("EPUB should be valid zip");
     // Search all XHTML/HTML files for the body text
     for i in 0..archive.len() {
-        let name = archive.file_names().nth(i).map(|n| n.to_string()).unwrap_or_default();
+        let name = archive
+            .file_names()
+            .nth(i)
+            .map(|n| n.to_string())
+            .unwrap_or_default();
         if name.ends_with(".xhtml") || name.ends_with(".html") {
             let mut file = archive.by_index(i).unwrap();
             let mut content = String::new();

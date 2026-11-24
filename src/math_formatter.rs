@@ -49,7 +49,7 @@ impl MathFormatter {
             ("vmatrix", '|', '|'),
             ("Vmatrix", '\u{2016}', '\u{2016}'), // ‖ double vertical
             ("matrix", '\0', '\0'),              // no delimiters
-            ("smallmatrix", '\0', '\0'),        // no delimiters
+            ("smallmatrix", '\0', '\0'),         // no delimiters
         ];
 
         while index < text.len() {
@@ -58,23 +58,23 @@ impl MathFormatter {
             for (env, open, close) in MATRIX_ENVS {
                 let begin = format!("\\begin{{{env}}}");
                 let end = format!("\\end{{{env}}}");
-                if remaining.starts_with(&begin) {
-                    if let Some(rel_end) = Self::find_matching_end(remaining, &begin, &end) {
-                        let body = &remaining[begin.len()..rel_end];
-                        // Recurse so nested matrices of the same/other env get
-                        // their own delimiters instead of leaking raw \begin/\end.
-                        let formatted_body = Self::format_matrices(body);
-                        if *open != '\0' {
-                            result.push(*open);
-                        }
-                        result.push_str(&formatted_body);
-                        if *close != '\0' {
-                            result.push(*close);
-                        }
-                        index += rel_end + end.len();
-                        matched = true;
-                        break;
+                if remaining.starts_with(&begin)
+                    && let Some(rel_end) = Self::find_matching_end(remaining, &begin, &end)
+                {
+                    let body = &remaining[begin.len()..rel_end];
+                    // Recurse so nested matrices of the same/other env get
+                    // their own delimiters instead of leaking raw \begin/\end.
+                    let formatted_body = Self::format_matrices(body);
+                    if *open != '\0' {
+                        result.push(*open);
                     }
+                    result.push_str(&formatted_body);
+                    if *close != '\0' {
+                        result.push(*close);
+                    }
+                    index += rel_end + end.len();
+                    matched = true;
+                    break;
                 }
             }
             if matched {
@@ -272,25 +272,25 @@ impl MathFormatter {
         let mut index = 0;
 
         let accents = [
-            ("\\vec{", "\u{20d7}"),          // combining right arrow above
+            ("\\vec{", "\u{20d7}"),            // combining right arrow above
             ("\\overrightarrow{", "\u{20d7}"), // combining right arrow above
             ("\\overleftarrow{", "\u{20d6}"),  // combining left arrow above
-            ("\\hat{", "\u{0302}"),          // combining circumflex
-            ("\\widehat{", "\u{0302}"),      // combining circumflex
-            ("\\tilde{", "\u{0303}"),        // combining tilde
-            ("\\widetilde{", "\u{0303}"),    // combining tilde
-            ("\\bar{", "\u{0304}"),          // combining macron
-            ("\\overline{", "\u{0305}"),     // combining overline
-            ("\\underline{", "\u{0332}"),    // combining low line
-            ("\\dot{", "\u{0307}"),          // combining dot above
-            ("\\ddot{", "\u{0308}"),         // combining diaeresis
-            ("\\dddot{", "\u{20db}"),        // combining three dots above
-            ("\\ddddot{", "\u{20dc}"),       // combining four dots above
-            ("\\check{", "\u{030c}"),        // combining caron
-            ("\\breve{", "\u{0306}"),        // combining breve
-            ("\\acute{", "\u{0301}"),        // combining acute
-            ("\\grave{", "\u{0300}"),        // combining grave
-            ("\\mathring{", "\u{030a}"),     // combining ring above
+            ("\\hat{", "\u{0302}"),            // combining circumflex
+            ("\\widehat{", "\u{0302}"),        // combining circumflex
+            ("\\tilde{", "\u{0303}"),          // combining tilde
+            ("\\widetilde{", "\u{0303}"),      // combining tilde
+            ("\\bar{", "\u{0304}"),            // combining macron
+            ("\\overline{", "\u{0305}"),       // combining overline
+            ("\\underline{", "\u{0332}"),      // combining low line
+            ("\\dot{", "\u{0307}"),            // combining dot above
+            ("\\ddot{", "\u{0308}"),           // combining diaeresis
+            ("\\dddot{", "\u{20db}"),          // combining three dots above
+            ("\\ddddot{", "\u{20dc}"),         // combining four dots above
+            ("\\check{", "\u{030c}"),          // combining caron
+            ("\\breve{", "\u{0306}"),          // combining breve
+            ("\\acute{", "\u{0301}"),          // combining acute
+            ("\\grave{", "\u{0300}"),          // combining grave
+            ("\\mathring{", "\u{030a}"),       // combining ring above
         ];
 
         while index < text.len() {
@@ -506,19 +506,22 @@ mod tests {
 
     #[test]
     fn format_pmatrix_uses_parens() {
-        let formatted = MathFormatter::format_matrices("\\begin{pmatrix}a & b \\\\ c & d\\end{pmatrix}");
+        let formatted =
+            MathFormatter::format_matrices("\\begin{pmatrix}a & b \\\\ c & d\\end{pmatrix}");
         assert_eq!(formatted, "(a & b \\\\ c & d)");
     }
 
     #[test]
     fn format_bmatrix_uses_brackets() {
-        let formatted = MathFormatter::format_matrices("\\begin{bmatrix}a & b \\\\ c & d\\end{bmatrix}");
+        let formatted =
+            MathFormatter::format_matrices("\\begin{bmatrix}a & b \\\\ c & d\\end{bmatrix}");
         assert_eq!(formatted, "[a & b \\\\ c & d]");
     }
 
     #[test]
     fn format_vmatrix_uses_bars() {
-        let formatted = MathFormatter::format_matrices("\\begin{vmatrix}a & b \\\\ c & d\\end{vmatrix}");
+        let formatted =
+            MathFormatter::format_matrices("\\begin{vmatrix}a & b \\\\ c & d\\end{vmatrix}");
         assert_eq!(formatted, "|a & b \\\\ c & d|");
     }
 
@@ -530,7 +533,8 @@ mod tests {
 
     #[test]
     fn format_matrix_plain_no_delimiters() {
-        let formatted = MathFormatter::format_matrices("\\begin{matrix}a & b \\\\ c & d\\end{matrix}");
+        let formatted =
+            MathFormatter::format_matrices("\\begin{matrix}a & b \\\\ c & d\\end{matrix}");
         assert_eq!(formatted, "a & b \\\\ c & d");
     }
 
@@ -544,8 +548,9 @@ mod tests {
     fn format_nested_pmatrix_finds_matching_end() {
         // Outer pmatrix contains an inner pmatrix — the naive first-occurrence
         // finder would match the inner \end and truncate the body.
-        let formatted =
-            MathFormatter::format_matrices("\\begin{pmatrix}a \\begin{pmatrix}x\\end{pmatrix} b\\end{pmatrix}");
+        let formatted = MathFormatter::format_matrices(
+            "\\begin{pmatrix}a \\begin{pmatrix}x\\end{pmatrix} b\\end{pmatrix}",
+        );
         assert_eq!(formatted, "(a (x) b)");
     }
 
@@ -823,14 +828,20 @@ mod tests {
         // {a \over b} should render like \frac{a}{b}
         let over = MathFormatter::format("{a \\over b}");
         let frac = MathFormatter::format("\\frac{a}{b}");
-        assert_eq!(over, frac, "{{a \\over b}} should convert to \\frac{{a}}{{b}}");
+        assert_eq!(
+            over, frac,
+            "{{a \\over b}} should convert to \\frac{{a}}{{b}}"
+        );
     }
 
     #[test]
     fn format_choose_converts_to_binom() {
         let choose = MathFormatter::format("{n \\choose k}");
         let binom = MathFormatter::format("\\binom{n}{k}");
-        assert_eq!(choose, binom, "{{n \\choose k}} should convert to \\binom{{n}}{{k}}");
+        assert_eq!(
+            choose, binom,
+            "{{n \\choose k}} should convert to \\binom{{n}}{{k}}"
+        );
     }
 
     #[test]
@@ -838,6 +849,9 @@ mod tests {
         // \overline is an accent, not the \over fraction operator.
         let formatted = MathFormatter::format("\\overline{x}");
         assert!(formatted.contains('\u{0305}'), "overline combining char");
-        assert!(!formatted.contains("÷"), "should not be treated as a fraction");
+        assert!(
+            !formatted.contains("÷"),
+            "should not be treated as a fraction"
+        );
     }
 }

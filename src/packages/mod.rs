@@ -170,10 +170,10 @@ fn extract_braced_command(source: &str, command: &str) -> Vec<String> {
             .map(|(_, after)| after)
             .unwrap_or(rest)
             .trim_start();
-        if let Some(brace) = rest.find('{') {
-            if let Some((inner, _)) = crate::utils::extract_braced(rest, brace) {
-                values.push(inner);
-            }
+        if let Some(brace) = rest.find('{')
+            && let Some((inner, _)) = crate::utils::extract_braced(rest, brace)
+        {
+            values.push(inner);
         }
         search_from = start + 1;
     }

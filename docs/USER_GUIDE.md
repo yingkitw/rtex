@@ -3,7 +3,7 @@
 ## Installation
 
 ```bash
-git clone https://github.com/yingkitw/latex-rs
+git clone https://github.com/yingkitw/rtex
 cd rtex
 cargo build --release
 ```
@@ -37,6 +37,7 @@ rtex examples/sample.tex --format epub
 | `--watch` | Recompile on file changes (all formats) |
 | `--force` | Force rebuild despite incremental cache |
 | `--no-incremental` | Disable incremental compilation |
+| `--completions SHELL` | Generate shell completion script (bash, zsh, fish, elvish, powershell) |
 
 ### Examples
 
@@ -116,7 +117,7 @@ See Section~\ref{sec:intro} on page~\pageref{sec:intro}.
 \end{thebibliography}
 ```
 
-BibTeX `.bib` file parsing is available via the library (`BibliographyManager`).
+Bibliography rendering covers inline `thebibliography` environments, `\cite`/`\bibitem`, and the biblatex citation commands (`\textcite`, `\parencite`, `\footcite`, …). External `.bib` files are **not** parsed — use `\addbibresource{file.bib}`/`\bibliography{file}` declarations as documentation or fetch the file's commands yourself.
 
 ### Macros
 

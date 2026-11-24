@@ -204,7 +204,20 @@ pub fn compose_accent(accent: char, base: char) -> String {
 pub fn is_accent_command(name: &str) -> bool {
     matches!(
         name,
-        "'" | "`" | "\"" | "^" | "~" | "=" | "." | "u" | "v" | "H" | "c" | "k" | "r" | "b" | "d"
+        "'" | "`"
+            | "\""
+            | "^"
+            | "~"
+            | "="
+            | "."
+            | "u"
+            | "v"
+            | "H"
+            | "c"
+            | "k"
+            | "r"
+            | "b"
+            | "d"
             | "t"
     )
 }

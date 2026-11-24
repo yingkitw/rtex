@@ -448,7 +448,9 @@ mod tests {
         .unwrap();
 
         let mut converter = StreamingConverter::new().with_chunk_size(256);
-        converter.convert(&src, &dst).expect("conversion with small chunk size");
+        converter
+            .convert(&src, &dst)
+            .expect("conversion with small chunk size");
 
         assert!(dst.exists());
         assert!(std::fs::read(&dst).unwrap().starts_with(b"%PDF"));
@@ -480,11 +482,15 @@ mod tests {
         let reporter = CollectingReporter::default();
         let events = reporter.events.clone();
         let mut second = StreamingConverter::with_reporter(reporter);
-        second.convert(&src, &dst).expect("second conversion after change");
+        second
+            .convert(&src, &dst)
+            .expect("second conversion after change");
 
         let log = events.lock().unwrap();
-        assert!(log.iter().any(|(name, _)| name == "reading source"),
-            "Should rebuild when source changes");
+        assert!(
+            log.iter().any(|(name, _)| name == "reading source"),
+            "Should rebuild when source changes"
+        );
     }
 
     #[test]

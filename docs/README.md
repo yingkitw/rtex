@@ -3,6 +3,7 @@
 | Document | Audience | Description |
 |----------|----------|-------------|
 | [../README.md](../README.md) | Everyone | Quick start, features, CLI |
+| [USER_GUIDE.md](USER_GUIDE.md) | Users | Full usage, library API, troubleshooting |
 | [LSP.md](LSP.md) | Users / Editors | Language server setup and capabilities |
 | [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) | Users | What rtex cannot do |
 | [../ARCHITECTURE.md](../ARCHITECTURE.md) | Contributors | Module design and data flow |

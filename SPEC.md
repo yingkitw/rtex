@@ -45,7 +45,7 @@ rtex is a **native** TeX-to-document converter written in Rust. It parses a prac
 
 | Layer | Technology |
 |-------|------------|
-| Language | Rust 2024 (MSRV 1.85) |
+| Language | Rust 2024 (MSRV 1.90 — pinned in `rust-toolchain.toml`, declared via `rust-version`) |
 | CLI | clap 4 |
 | PDF | [pdfrs](https://crates.io/crates/pdfrs) — sole backend |
 | Typesetting | Paragraph rendering via `Element::RichParagraph` with styled text segments; TeX operator spacing in math |
@@ -57,8 +57,9 @@ rtex is a **native** TeX-to-document converter written in Rust. It parses a prac
 
 ## Quality Bar
 
-- `cargo build` and `cargo test` pass (warnings noted; eliminate when practical)
-- 789 automated tests (786 passing, 3 ignored) including round-trip and example PDF verification
+- `cargo build` and `cargo test` pass
+- Zero clippy warnings (`cargo clippy --all-targets -- -D warnings`) and `cargo fmt --check` clean — verified locally before each ship (no CI workflow is used in this project)
+- 804 automated tests passing, 3 ignored (2 golden-file generators, 1 example doctest)
 - Public APIs documented with rustdoc
 - User-facing docs in `README.md`, `docs/USER_GUIDE.md`, `ARCHITECTURE.md`
 - Surgical changes: no speculative features beyond `TODO.md`

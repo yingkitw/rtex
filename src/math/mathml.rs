@@ -190,14 +190,14 @@ impl<'a> MathMLParser<'a> {
         }
 
         // Special: \, \; \: \! (spacing)
-        if let Some(ch) = self.peek() {
-            if matches!(ch, ',' | ';' | ':' | '!') {
-                self.next();
-                if ch == '!' {
-                    return String::new();
-                }
-                return "<mspace width=\"0.167em\" />".to_string();
+        if let Some(ch) = self.peek()
+            && matches!(ch, ',' | ';' | ':' | '!')
+        {
+            self.next();
+            if ch == '!' {
+                return String::new();
             }
+            return "<mspace width=\"0.167em\" />".to_string();
         }
 
         // Read command name
@@ -250,8 +250,8 @@ impl<'a> MathMLParser<'a> {
             "sqrt" => self.parse_sqrt(),
 
             // Text
-            "text" | "textrm" | "textnormal" | "mathrm" | "mathit" | "mathbf"
-            | "mathsf" | "mathtt" | "mathscr" | "mathnormal" => {
+            "text" | "textrm" | "textnormal" | "mathrm" | "mathit" | "mathbf" | "mathsf"
+            | "mathtt" | "mathscr" | "mathnormal" => {
                 let arg = self.parse_raw_group();
                 let escaped = escape_xml_text(&arg);
                 format!("<mtext>{escaped}</mtext>")
@@ -265,8 +265,8 @@ impl<'a> MathMLParser<'a> {
             }
 
             // Accents
-            "vec" | "hat" | "tilde" | "bar" | "dot" | "ddot" | "check" | "breve"
-            | "acute" | "grave" | "mathring" | "widehat" | "widetilde" | "overrightarrow"
+            "vec" | "hat" | "tilde" | "bar" | "dot" | "ddot" | "check" | "breve" | "acute"
+            | "grave" | "mathring" | "widehat" | "widetilde" | "overrightarrow"
             | "overleftarrow" | "overline" | "underline" => {
                 let arg = self.parse_required_group();
                 let accent_char = match name {
@@ -392,11 +392,10 @@ impl<'a> MathMLParser<'a> {
             }
 
             // Function names (rendered as <mi> with upright style)
-            "sin" | "cos" | "tan" | "cot" | "sec" | "csc" | "sinh" | "cosh"
-            | "tanh" | "coth" | "log" | "ln" | "lg" | "exp" | "lim" | "limsup"
-            | "liminf" | "arg" | "gcd" | "hom" | "ker" | "Pr" | "max" | "min"
-            | "sup" | "inf" | "projlim" | "injlim" | "varlimsup" | "varliminf"
-            | "varinjlim" | "varprojlim" => {
+            "sin" | "cos" | "tan" | "cot" | "sec" | "csc" | "sinh" | "cosh" | "tanh" | "coth"
+            | "log" | "ln" | "lg" | "exp" | "lim" | "limsup" | "liminf" | "arg" | "gcd" | "hom"
+            | "ker" | "Pr" | "max" | "min" | "sup" | "inf" | "projlim" | "injlim" | "varlimsup"
+            | "varliminf" | "varinjlim" | "varprojlim" => {
                 let display = match name {
                     "limsup" => "lim sup",
                     "liminf" => "lim inf",
@@ -542,7 +541,10 @@ impl<'a> MathMLParser<'a> {
             let arg = self.parse_required_group();
             // Wrap radicand in <mrow> if it contains multiple elements to ensure
             // <mroot> has exactly 2 children (radicand + index) per MathML spec
-            let radicand = if arg.starts_with("<mrow>") || !arg.contains('<') || arg.chars().filter(|&c| c == '<').count() == 2 {
+            let radicand = if arg.starts_with("<mrow>")
+                || !arg.contains('<')
+                || arg.chars().filter(|&c| c == '<').count() == 2
+            {
                 arg
             } else {
                 format!("<mrow>{arg}</mrow>")
@@ -597,7 +599,11 @@ impl<'a> MathMLParser<'a> {
                 spec.push(ch);
                 self.next();
             }
-            if spec.chars().all(|c| matches!(c, '|' | 'l' | 'c' | 'r' | ' ')) && !spec.is_empty() {
+            if spec
+                .chars()
+                .all(|c| matches!(c, '|' | 'l' | 'c' | 'r' | ' '))
+                && !spec.is_empty()
+            {
                 // It's a column spec, consume it
                 if self.peek() == Some('}') {
                     self.next();
@@ -642,17 +648,15 @@ impl<'a> MathMLParser<'a> {
                 if open.is_empty() {
                     format!("<mtable>{table}</mtable>")
                 } else {
-                    format!(
-                        "<mrow><mo>{open}</mo><mtable>{table}</mtable><mo>{close}</mo></mrow>"
-                    )
+                    format!("<mrow><mo>{open}</mo><mtable>{table}</mtable><mo>{close}</mo></mrow>")
                 }
             }
             "cases" => {
                 let table = self.build_matrix_table(&body);
                 format!("<mrow><mo>{{</mo><mtable>{table}</mtable><mo>}}</mo></mrow>")
             }
-            "aligned" | "align" | "align*" | "gather" | "gather*" | "multline"
-            | "multline*" | "split" | "gathered" | "eqnarray" | "displaymath" | "math" => {
+            "aligned" | "align" | "align*" | "gather" | "gather*" | "multline" | "multline*"
+            | "split" | "gathered" | "eqnarray" | "displaymath" | "math" => {
                 // Render as mtable with rows
                 let table = self.build_matrix_table(&body);
                 format!("<mtable>{table}</mtable>")
@@ -743,9 +747,10 @@ impl<'a> MathMLParser<'a> {
             '0'..='9' => format!("<mn>{ch}</mn>"),
             'a'..='z' | 'A'..='Z' => format!("<mi>{ch}</mi>"),
             // Greek lowercase → identifier
-            'α' | 'β' | 'γ' | 'δ' | 'ε' | 'ζ' | 'η' | 'θ' | 'ι' | 'κ' | 'λ'
-            | 'μ' | 'ν' | 'ξ' | 'π' | 'ρ' | 'σ' | 'τ' | 'υ' | 'φ' | 'χ' | 'ψ'
-            | 'ω' => format!("<mi>{ch}</mi>"),
+            'α' | 'β' | 'γ' | 'δ' | 'ε' | 'ζ' | 'η' | 'θ' | 'ι' | 'κ' | 'λ' | 'μ' | 'ν' | 'ξ'
+            | 'π' | 'ρ' | 'σ' | 'τ' | 'υ' | 'φ' | 'χ' | 'ψ' | 'ω' => {
+                format!("<mi>{ch}</mi>")
+            }
             // Greek uppercase → identifier
             'Γ' | 'Δ' | 'Θ' | 'Λ' | 'Ξ' | 'Π' | 'Σ' | 'Υ' | 'Φ' | 'Ψ' | 'Ω' => {
                 format!("<mi>{ch}</mi>")
@@ -785,33 +790,270 @@ fn is_operator_symbol(sym: &str) -> bool {
     let ch = sym.chars().next().unwrap();
     matches!(
         ch,
-        '±' | '∓' | '×' | '·' | '∗' | '⋆' | '∘' | '•' | '⋄' | '⊕' | '⊖'
-        | '⊗' | '⊙' | '≤' | '≥' | '≪' | '≫' | '≺' | '≻' | '≼' | '≽'
-        | '≡' | '∼' | '≃' | '≅' | '≈' | '⊂' | '⊆' | '⊃' | '⊇' | '∉'
-        | '≠' | '⊥' | '∥' | '⊨' | '∝' | '→' | '←' | '⇒' | '⇐' | '↔'
-        | '⇔' | '↑' | '↓' | '⇑' | '⇓' | '↕' | '↗' | '↘' | '↙' | '↖'
-        | '↦' | '⟶' | '⟵' | '⟹' | '⟸' | '⟷' | '⟺' | '⟼' | '↪' | '↩'
-        | '⇀' | '⇁' | '↼' | '↽' | '⇌' | '⇋' | '↣' | '↢' | '↠' | '↞'
-        | '↬' | '↫' | '↷' | '↶' | '↺' | '↻' | '⇝' | '↭' | '↛' | '↚'
-        | '⇏' | '⇍' | '↮' | '⇎' | '↤' | '⟻' | '∑' | '∫' | '∏' | '∐'
-        | '⋂' | '⋃' | '∮' | '∬' | '∭' | '∯' | '∰' | '⋁' | '⋀' | '⨆'
-        | '⨄' | '⨅' | '⨋' | '⨿' | '∞' | '∂' | '∇' | '∀' | '∃' | '¬'
-        | '∅' | '√' | '∠' | '∡' | '∢' | 'ℵ' | 'ℏ' | 'ℓ' | '∖' | '∴'
-        | '∵' | '≀' | '⋔' | '⊺' | '⌟' | '∔' | '⋉' | '⋊' | '⋋' | '⋌'
-        | '⋏' | '⋎' | '⊼' | '⊻' | '⊞' | '⊟' | '⊠' | '⊡' | '⋇' | '⋖'
-        | '⋗' | '⋅' | '⊎' | '⊓' | '⊔' | '⋒' | '⋓' | '⩞' | '⩟' | '…'
-        | '⋯' | '⋮' | '⋱' | '⋰' | '⌈' | '⌉' | '⌊' | '⌋' | '⟨' | '⟩'
-        | '‖' | '°' | '′' | '‵' | '♭' | '♮' | '♯' | '△' | '▽' | '□'
-        | '■' | '◊' | '◆' | '◯' | '⊛' | '⊚' | '⊝' | '®' | 'Ⓢ' | '★'
-        | '☉' | '☿' | '♀' | '♂' | '♃' | '♄' | '♅' | '♆' | '♇' | '☽'
-        | '℧' | 'Ⅎ' | '⅁' | '∁' | 'ð' | '⊢' | '⊣' | '⊩' | '⊪' | '⊫'
-        | '⊬' | '⊭' | '⊮' | '⊯' | '⊏' | '⊐' | '⊑' | '⊒' | '⊊' | '⊋'
-        | '⫋' | '⫌' | '⊈' | '⊉' | '≦' | '≧' | '⩽' | '⩾' | '⪕' | '⪖'
-        | '≲' | '≳' | '⪅' | '⪆' | '≊' | '≶' | '≷' | '⪋' | '⪌' | '≐'
-        | '≾' | '≿' | '⊀' | '⊁' | '⋠' | '⋡' | '⋨' | '⋩' | '⪹' | '⪺'
-        | '≮' | '≯' | '≰' | '≱' | '⪇' | '⪈' | '≨' | '≩' | '⋘' | '⋙'
-        | '⋚' | '⋛' | '≍' | '≎' | '≏' | '≬' | '∽' | '⋍' | '𝕜' | 'ℂ'
-        | 'ℕ' | 'ℚ' | 'ℝ' | 'ℤ'
+        '±' | '∓'
+            | '×'
+            | '·'
+            | '∗'
+            | '⋆'
+            | '∘'
+            | '•'
+            | '⋄'
+            | '⊕'
+            | '⊖'
+            | '⊗'
+            | '⊙'
+            | '≤'
+            | '≥'
+            | '≪'
+            | '≫'
+            | '≺'
+            | '≻'
+            | '≼'
+            | '≽'
+            | '≡'
+            | '∼'
+            | '≃'
+            | '≅'
+            | '≈'
+            | '⊂'
+            | '⊆'
+            | '⊃'
+            | '⊇'
+            | '∉'
+            | '≠'
+            | '⊥'
+            | '∥'
+            | '⊨'
+            | '∝'
+            | '→'
+            | '←'
+            | '⇒'
+            | '⇐'
+            | '↔'
+            | '⇔'
+            | '↑'
+            | '↓'
+            | '⇑'
+            | '⇓'
+            | '↕'
+            | '↗'
+            | '↘'
+            | '↙'
+            | '↖'
+            | '↦'
+            | '⟶'
+            | '⟵'
+            | '⟹'
+            | '⟸'
+            | '⟷'
+            | '⟺'
+            | '⟼'
+            | '↪'
+            | '↩'
+            | '⇀'
+            | '⇁'
+            | '↼'
+            | '↽'
+            | '⇌'
+            | '⇋'
+            | '↣'
+            | '↢'
+            | '↠'
+            | '↞'
+            | '↬'
+            | '↫'
+            | '↷'
+            | '↶'
+            | '↺'
+            | '↻'
+            | '⇝'
+            | '↭'
+            | '↛'
+            | '↚'
+            | '⇏'
+            | '⇍'
+            | '↮'
+            | '⇎'
+            | '↤'
+            | '⟻'
+            | '∑'
+            | '∫'
+            | '∏'
+            | '∐'
+            | '⋂'
+            | '⋃'
+            | '∮'
+            | '∬'
+            | '∭'
+            | '∯'
+            | '∰'
+            | '⋁'
+            | '⋀'
+            | '⨆'
+            | '⨄'
+            | '⨅'
+            | '⨋'
+            | '⨿'
+            | '∞'
+            | '∂'
+            | '∇'
+            | '∀'
+            | '∃'
+            | '¬'
+            | '∅'
+            | '√'
+            | '∠'
+            | '∡'
+            | '∢'
+            | 'ℵ'
+            | 'ℏ'
+            | 'ℓ'
+            | '∖'
+            | '∴'
+            | '∵'
+            | '≀'
+            | '⋔'
+            | '⊺'
+            | '⌟'
+            | '∔'
+            | '⋉'
+            | '⋊'
+            | '⋋'
+            | '⋌'
+            | '⋏'
+            | '⋎'
+            | '⊼'
+            | '⊻'
+            | '⊞'
+            | '⊟'
+            | '⊠'
+            | '⊡'
+            | '⋇'
+            | '⋖'
+            | '⋗'
+            | '⋅'
+            | '⊎'
+            | '⊓'
+            | '⊔'
+            | '⋒'
+            | '⋓'
+            | '⩞'
+            | '⩟'
+            | '…'
+            | '⋯'
+            | '⋮'
+            | '⋱'
+            | '⋰'
+            | '⌈'
+            | '⌉'
+            | '⌊'
+            | '⌋'
+            | '⟨'
+            | '⟩'
+            | '‖'
+            | '°'
+            | '′'
+            | '‵'
+            | '♭'
+            | '♮'
+            | '♯'
+            | '△'
+            | '▽'
+            | '□'
+            | '■'
+            | '◊'
+            | '◆'
+            | '◯'
+            | '⊛'
+            | '⊚'
+            | '⊝'
+            | '®'
+            | 'Ⓢ'
+            | '★'
+            | '☉'
+            | '☿'
+            | '♀'
+            | '♂'
+            | '♃'
+            | '♄'
+            | '♅'
+            | '♆'
+            | '♇'
+            | '☽'
+            | '℧'
+            | 'Ⅎ'
+            | '⅁'
+            | '∁'
+            | 'ð'
+            | '⊢'
+            | '⊣'
+            | '⊩'
+            | '⊪'
+            | '⊫'
+            | '⊬'
+            | '⊭'
+            | '⊮'
+            | '⊯'
+            | '⊏'
+            | '⊐'
+            | '⊑'
+            | '⊒'
+            | '⊊'
+            | '⊋'
+            | '⫋'
+            | '⫌'
+            | '⊈'
+            | '⊉'
+            | '≦'
+            | '≧'
+            | '⩽'
+            | '⩾'
+            | '⪕'
+            | '⪖'
+            | '≲'
+            | '≳'
+            | '⪅'
+            | '⪆'
+            | '≊'
+            | '≶'
+            | '≷'
+            | '⪋'
+            | '⪌'
+            | '≐'
+            | '≾'
+            | '≿'
+            | '⊀'
+            | '⊁'
+            | '⋠'
+            | '⋡'
+            | '⋨'
+            | '⋩'
+            | '⪹'
+            | '⪺'
+            | '≮'
+            | '≯'
+            | '≰'
+            | '≱'
+            | '⪇'
+            | '⪈'
+            | '≨'
+            | '≩'
+            | '⋘'
+            | '⋙'
+            | '⋚'
+            | '⋛'
+            | '≍'
+            | '≎'
+            | '≏'
+            | '≬'
+            | '∽'
+            | '⋍'
+            | '𝕜'
+            | 'ℂ'
+            | 'ℕ'
+            | 'ℚ'
+            | 'ℝ'
+            | 'ℤ'
     )
 }
 
@@ -822,10 +1064,7 @@ pub fn inline_mathml(latex: &str) -> String {
 
 /// Wrap MathML content in `<math display="block">` tags for display rendering.
 pub fn display_mathml(latex: &str) -> String {
-    format!(
-        "<math display=\"block\">{}</math>",
-        latex_to_mathml(latex)
-    )
+    format!("<math display=\"block\">{}</math>", latex_to_mathml(latex))
 }
 
 #[cfg(test)]
@@ -891,7 +1130,10 @@ mod tests {
         // Multi-digit radicand should be wrapped in <mrow> to ensure
         // <mroot> has exactly 2 children per MathML spec
         let ml = latex_to_mathml("\\sqrt[4]{16}");
-        assert_eq!(ml, "<mroot><mrow><mn>1</mn><mn>6</mn></mrow><mn>4</mn></mroot>");
+        assert_eq!(
+            ml,
+            "<mroot><mrow><mn>1</mn><mn>6</mn></mrow><mn>4</mn></mroot>"
+        );
     }
 
     #[test]
@@ -925,10 +1167,7 @@ mod tests {
     #[test]
     fn test_vec_accent() {
         let ml = latex_to_mathml("\\vec{x}");
-        assert_eq!(
-            ml,
-            "<mover accent=\"true\"><mi>x</mi><mo>→</mo></mover>"
-        );
+        assert_eq!(ml, "<mover accent=\"true\"><mi>x</mi><mo>→</mo></mover>");
     }
 
     #[test]
@@ -946,7 +1185,9 @@ mod tests {
 
     #[test]
     fn test_cases() {
-        let ml = latex_to_mathml("\\begin{cases}1 & \\text{if } x > 0 \\\\ 0 & \\text{otherwise}\\end{cases}");
+        let ml = latex_to_mathml(
+            "\\begin{cases}1 & \\text{if } x > 0 \\\\ 0 & \\text{otherwise}\\end{cases}",
+        );
         assert!(ml.contains("<mo>{</mo>"));
         assert!(ml.contains("<mtable>"));
         assert!(ml.contains("<mtext>if </mtext>"));

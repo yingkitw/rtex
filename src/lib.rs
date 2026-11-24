@@ -163,7 +163,10 @@ impl NativeTexConverter {
             }
             drop(c);
             let els = self.parse_fresh(content, base_dir);
-            cache.lock().unwrap_or_else(|e| e.into_inner()).put_parsed(content, els.clone());
+            cache
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .put_parsed(content, els.clone());
             els
         } else {
             self.parse_fresh(content, base_dir)
@@ -208,11 +211,11 @@ impl NativeTexConverter {
         let elements = self.parse_content(tex, base_dir);
         let bytes = render_elements_in_dir(elements.clone(), self.options.format, base_dir)?;
 
-        if self.options.keep_intermediate {
-            if let Some(out) = output {
-                let expanded = expand_document(tex);
-                write_intermediates(out, &expanded, &elements, self.options.format)?;
-            }
+        if self.options.keep_intermediate
+            && let Some(out) = output
+        {
+            let expanded = expand_document(tex);
+            write_intermediates(out, &expanded, &elements, self.options.format)?;
         }
 
         Ok(bytes)

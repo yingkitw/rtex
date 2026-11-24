@@ -197,26 +197,28 @@ fn check_document_structure(text: &str) -> Vec<TexDiagnostic> {
         });
     }
 
-    if has_begin_document && !has_end_document {
-        if let Some(start) = text.find("\\begin{document}") {
-            diagnostics.push(TexDiagnostic {
-                range: TexRange::span(start, start + "\\begin{document}".len()),
-                severity: Severity::Warning,
-                message: "Missing \\end{document}".to_string(),
-                code: Some("missing-end-document".to_string()),
-            });
-        }
+    if has_begin_document
+        && !has_end_document
+        && let Some(start) = text.find("\\begin{document}")
+    {
+        diagnostics.push(TexDiagnostic {
+            range: TexRange::span(start, start + "\\begin{document}".len()),
+            severity: Severity::Warning,
+            message: "Missing \\end{document}".to_string(),
+            code: Some("missing-end-document".to_string()),
+        });
     }
 
-    if has_end_document && !has_begin_document {
-        if let Some(start) = text.find("\\end{document}") {
-            diagnostics.push(TexDiagnostic {
-                range: TexRange::span(start, start + "\\end{document}".len()),
-                severity: Severity::Error,
-                message: "\\end{document} without \\begin{document}".to_string(),
-                code: Some("orphan-end-document".to_string()),
-            });
-        }
+    if has_end_document
+        && !has_begin_document
+        && let Some(start) = text.find("\\end{document}")
+    {
+        diagnostics.push(TexDiagnostic {
+            range: TexRange::span(start, start + "\\end{document}".len()),
+            severity: Severity::Error,
+            message: "\\end{document} without \\begin{document}".to_string(),
+            code: Some("orphan-end-document".to_string()),
+        });
     }
 
     diagnostics

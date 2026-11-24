@@ -77,8 +77,13 @@ pub fn replace_math_symbols(text: &str) -> String {
                     // Text commands: strip the command and consume the braced argument
                     if matches!(
                         name.as_str(),
-                        "text" | "mathrm" | "mathscr" | "mathnormal" | "boldsymbol" | "pmb"
-                        | "operatorname"
+                        "text"
+                            | "mathrm"
+                            | "mathscr"
+                            | "mathnormal"
+                            | "boldsymbol"
+                            | "pmb"
+                            | "operatorname"
                     ) {
                         if let Some(&'{') = iter.peek() {
                             iter.next(); // consume opening brace
@@ -106,8 +111,16 @@ pub fn replace_math_symbols(text: &str) -> String {
                     // leaked as raw LaTeX.
                     if matches!(
                         name.as_str(),
-                        "boxed" | "mathop" | "mathbin" | "mathrel" | "mathord"
-                        | "mathpunct" | "smash" | "overbrace" | "underbrace" | "substack"
+                        "boxed"
+                            | "mathop"
+                            | "mathbin"
+                            | "mathrel"
+                            | "mathord"
+                            | "mathpunct"
+                            | "smash"
+                            | "overbrace"
+                            | "underbrace"
+                            | "substack"
                     ) {
                         if let Some(content) = consume_braced_arg(&mut iter) {
                             result.push_str(&replace_math_symbols(&content));
@@ -827,8 +840,6 @@ pub fn lookup_symbol(name: &str) -> Option<&'static str> {
         "ntrianglelefteq" => "⋬",
         "ntrianglerighteq" => "⋭",
         "nexists" => "∄",
-        "nsubseteqq" => "⊈",
-        "nsupseteqq" => "⊉",
 
         // Misc missing symbols
         "Join" => "⋈",
@@ -986,10 +997,7 @@ mod tests {
         assert_eq!(replace_math_symbols("\\left.x\\right."), "x");
         assert_eq!(replace_math_symbols("\\left( x \\right)"), "( x )");
         // A real-world pattern: \left. <matrix> \right| (norm of a matrix)
-        assert_eq!(
-            replace_math_symbols("\\left. M \\right|"),
-            " M |"
-        );
+        assert_eq!(replace_math_symbols("\\left. M \\right|"), " M |");
     }
 
     #[test]

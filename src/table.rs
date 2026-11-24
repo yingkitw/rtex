@@ -74,10 +74,7 @@ impl Table {
             }
 
             if line.contains('&') {
-                let cells: Vec<String> = line
-                    .split('&')
-                    .flat_map(expand_multicolumn)
-                    .collect();
+                let cells: Vec<String> = line.split('&').flat_map(expand_multicolumn).collect();
                 rows.push(Row {
                     cells,
                     is_separator: false,
@@ -320,7 +317,8 @@ mod tests {
     fn test_table_parse_cmidrule_as_separator() {
         let spec = "lll";
         // booktabs \cmidrule with optional (lr) trim and a brace argument.
-        let content = "\\toprule\nA & B & C \\\\\n\\cmidrule(lr){1-2}\n1 & 2 & 3 \\\\\n\\bottomrule";
+        let content =
+            "\\toprule\nA & B & C \\\\\n\\cmidrule(lr){1-2}\n1 & 2 & 3 \\\\\n\\bottomrule";
         let table = Table::parse(spec, content);
 
         assert_eq!(table.rows.len(), 5);
@@ -371,7 +369,10 @@ mod tests {
 
     #[test]
     fn test_parse_column_spec_repetition() {
-        assert_eq!(parse_column_spec("*{3}{l}"), vec![Align::Left, Align::Left, Align::Left]);
+        assert_eq!(
+            parse_column_spec("*{3}{l}"),
+            vec![Align::Left, Align::Left, Align::Left]
+        );
         assert_eq!(
             parse_column_spec("l*{2}{c}r"),
             vec![Align::Left, Align::Center, Align::Center, Align::Right]
@@ -416,7 +417,11 @@ mod tests {
         let spec = "lll";
         let content = "\\multicolumn{3}{c}{Full title} \\\\\na & b & c \\\\";
         let table = Table::parse(spec, content);
-        assert_eq!(table.rows.len(), 2, "full-width multicolumn row must be kept");
+        assert_eq!(
+            table.rows.len(),
+            2,
+            "full-width multicolumn row must be kept"
+        );
         assert_eq!(table.rows[0].cells, vec!["Full title", "", ""]);
         assert_eq!(table.rows[1].cells, vec!["a", "b", "c"]);
     }
@@ -434,13 +439,22 @@ mod tests {
         // Regression: m{3cm} and b{3cm} used to leak the inner 'c' as a spurious
         // Center column. They must consume the width and produce one Left column.
         assert_eq!(parse_column_spec("m{3cm}l"), vec![Align::Left, Align::Left]);
-        assert_eq!(parse_column_spec("b{2cm}r"), vec![Align::Left, Align::Right]);
+        assert_eq!(
+            parse_column_spec("b{2cm}r"),
+            vec![Align::Left, Align::Right]
+        );
     }
 
     #[test]
     fn test_parse_column_spec_tabularx_x() {
-        assert_eq!(parse_column_spec("XXX"), vec![Align::Left, Align::Left, Align::Left]);
-        assert_eq!(parse_column_spec("lXr"), vec![Align::Left, Align::Left, Align::Right]);
+        assert_eq!(
+            parse_column_spec("XXX"),
+            vec![Align::Left, Align::Left, Align::Left]
+        );
+        assert_eq!(
+            parse_column_spec("lXr"),
+            vec![Align::Left, Align::Left, Align::Right]
+        );
     }
 
     #[test]
@@ -448,6 +462,9 @@ mod tests {
         // >{...} and <{...} decorators used to leak inner l/c/r as spurious columns.
         assert_eq!(parse_column_spec(">{\\bfseries}l"), vec![Align::Left]);
         assert_eq!(parse_column_spec("r<{\\hline}"), vec![Align::Right]);
-        assert_eq!(parse_column_spec(">{\\raggedright}p{3cm}"), vec![Align::Left]);
+        assert_eq!(
+            parse_column_spec(">{\\raggedright}p{3cm}"),
+            vec![Align::Left]
+        );
     }
 }

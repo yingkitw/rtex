@@ -65,7 +65,7 @@ rustup update
 Run the test suite:
 ```bash
 cargo test
-# Should show: 700+ passed
+# Should show: 800+ passed
 ```
 
 Generate a test PDF:

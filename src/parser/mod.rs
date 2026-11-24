@@ -650,9 +650,7 @@ impl TexParser {
         // Definitions appearing in the body are consumed silently (the
         // pre-parse scan already harvested them). Consume the optional
         // [...] and ALL braced groups, or leftovers leak as text.
-        if remaining.starts_with("\\newacronym")
-            || remaining.starts_with("\\newglossaryentry")
-        {
+        if remaining.starts_with("\\newacronym") || remaining.starts_with("\\newglossaryentry") {
             self.position += if remaining.starts_with("\\newacronym") {
                 "\\newacronym".len()
             } else {
@@ -733,7 +731,6 @@ impl TexParser {
             return Some(TexElement::MathInline(content));
         }
 
-
         None
     }
 
@@ -795,11 +792,11 @@ impl TexParser {
             };
             return Some(TexElement::Text(out));
         }
-        if let Some(base) = remaining.chars().next() {
-            if base.is_alphabetic() {
-                self.position += base.len_utf8();
-                return Some(TexElement::Text(accents::compose_accent(accent, base)));
-            }
+        if let Some(base) = remaining.chars().next()
+            && base.is_alphabetic()
+        {
+            self.position += base.len_utf8();
+            return Some(TexElement::Text(accents::compose_accent(accent, base)));
         }
         // Accent with no argument (e.g. `\'` before whitespace).
         Some(TexElement::Text(String::new()))
@@ -1337,7 +1334,8 @@ impl TexParser {
             self.position += "\\footnotemark".len();
             // Optional [number]
             self.skip_whitespace_and_comments();
-            if self.position < self.content.len() && self.content[self.position..].starts_with('[') {
+            if self.position < self.content.len() && self.content[self.position..].starts_with('[')
+            {
                 self.position += 1;
                 let _ = self.read_until(']');
                 self.position += 1;
@@ -1398,7 +1396,9 @@ impl TexParser {
                 self.position += prefix.len();
                 self.skip_whitespace_and_comments();
                 // Optional [length] argument
-                if self.position < self.content.len() && self.content[self.position..].starts_with('[') {
+                if self.position < self.content.len()
+                    && self.content[self.position..].starts_with('[')
+                {
                     self.position += 1;
                     let _ = self.read_until(']');
                     self.position += 1;
@@ -1412,58 +1412,151 @@ impl TexParser {
 
         // Skip commands — consume and produce no output
         let skip_cmds = [
-            "\\setlength", "\\addtolength", "\\newlength", "\\setcounter", "\\newcounter",
-            "\\stepcounter", "\\refstepcounter", "\\ignorespaces", "\\ignorespacesafterend",
-            "\\protect", "\\typeout", "\\obeylines", "\\obeyspaces", "\\baselinestretch",
-            "\\linespread", "\\selectfont", "\\resetfontparameters", "\\normalfont",
-            "\\rmfamily", "\\sffamily", "\\ttfamily", "\\bfseries", "\\mdseries",
-            "\\upshape", "\\itshape", "\\slshape", "\\scshape",
-            "\\sloppy", "\\fussy", "\\raggedbottom", "\\flushbottom",
-            "\\columnsep", "\\columnwidth", "\\textwidth", "\\linewidth",
-            "\\pagewidth", "\\paperwidth", "\\paperheight", "\\textheight",
-            "\\unitlength", "\\tabcolsep", "\\arraycolsep", "\\arrayrulewidth",
-            "\\doublerulesep", "\\arraystretch",
-            "\\pagestyle", "\\thispagestyle", "\\pagenumbering", "\\definecolor",
-            "\\DeclareMathOperator", "\\numberwithin", "\\counterwithin",
-            "\\renewcommand", "\\providecommand", "\\DeclareRobustCommand",
-            "\\hypersetup", "\\urlstyle", "\\babelhyphenation",
-            "\\frenchspacing", "\\nonfrenchspacing",
-            "\\thicklines", "\\thinlines",
-            "\\baselineskip", "\\topskip", "\\bottomskip",
-            "\\parindent", "\\parskip", "\\headheight", "\\headsep",
-            "\\footskip", "\\topmargin", "\\bottommargin",
-            "\\leftmargin", "\\rightmargin", "\\oddsidemargin", "\\evensidemargin",
-            "\\marginparwidth", "\\marginparsep", "\\marginparpush",
-            "\\floatsep", "\\intextsep", "\\textfloatsep",
-            "\\abovecaptionskip", "\\belowcaptionskip",
+            "\\setlength",
+            "\\addtolength",
+            "\\newlength",
+            "\\setcounter",
+            "\\newcounter",
+            "\\stepcounter",
+            "\\refstepcounter",
+            "\\ignorespaces",
+            "\\ignorespacesafterend",
+            "\\protect",
+            "\\typeout",
+            "\\obeylines",
+            "\\obeyspaces",
+            "\\baselinestretch",
+            "\\linespread",
+            "\\selectfont",
+            "\\resetfontparameters",
+            "\\normalfont",
+            "\\rmfamily",
+            "\\sffamily",
+            "\\ttfamily",
+            "\\bfseries",
+            "\\mdseries",
+            "\\upshape",
+            "\\itshape",
+            "\\slshape",
+            "\\scshape",
+            "\\sloppy",
+            "\\fussy",
+            "\\raggedbottom",
+            "\\flushbottom",
+            "\\columnsep",
+            "\\columnwidth",
+            "\\textwidth",
+            "\\linewidth",
+            "\\pagewidth",
+            "\\paperwidth",
+            "\\paperheight",
+            "\\textheight",
+            "\\unitlength",
+            "\\tabcolsep",
+            "\\arraycolsep",
+            "\\arrayrulewidth",
+            "\\doublerulesep",
+            "\\arraystretch",
+            "\\pagestyle",
+            "\\thispagestyle",
+            "\\pagenumbering",
+            "\\definecolor",
+            "\\DeclareMathOperator",
+            "\\numberwithin",
+            "\\counterwithin",
+            "\\renewcommand",
+            "\\providecommand",
+            "\\DeclareRobustCommand",
+            "\\hypersetup",
+            "\\urlstyle",
+            "\\babelhyphenation",
+            "\\frenchspacing",
+            "\\nonfrenchspacing",
+            "\\thicklines",
+            "\\thinlines",
+            "\\baselineskip",
+            "\\topskip",
+            "\\bottomskip",
+            "\\parindent",
+            "\\parskip",
+            "\\headheight",
+            "\\headsep",
+            "\\footskip",
+            "\\topmargin",
+            "\\bottommargin",
+            "\\leftmargin",
+            "\\rightmargin",
+            "\\oddsidemargin",
+            "\\evensidemargin",
+            "\\marginparwidth",
+            "\\marginparsep",
+            "\\marginparpush",
+            "\\floatsep",
+            "\\intextsep",
+            "\\textfloatsep",
+            "\\abovecaptionskip",
+            "\\belowcaptionskip",
             "\\counterwithout",
-            "\\let", "\\edef", "\\xdef", "\\global",
-            "\\mathversion", "\\restoremathversion",
-            "\\sloppypar", "\\endsloppypar",
-            "\\nonumber", "\\notag", "\\qedhere",
-            "\\theoremstyle", "\\swapnumbers", "\\qedsymbol",
-            "\\theoremheaderfont", "\\theorembodyfont", "\\newtheoremstyle",
-            "\\settowidth", "\\settodepth", "\\settoheight",
-            "\\sbox", "\\savebox", "\\usebox", "\\adjustbox",
-            "\\span", "\\hide",
-            "\\captionof", "\\subfloat", "\\subcaption", "\\subcaptionbox",
+            "\\let",
+            "\\edef",
+            "\\xdef",
+            "\\global",
+            "\\mathversion",
+            "\\restoremathversion",
+            "\\sloppypar",
+            "\\endsloppypar",
+            "\\nonumber",
+            "\\notag",
+            "\\qedhere",
+            "\\theoremstyle",
+            "\\swapnumbers",
+            "\\qedsymbol",
+            "\\theoremheaderfont",
+            "\\theorembodyfont",
+            "\\newtheoremstyle",
+            "\\settowidth",
+            "\\settodepth",
+            "\\settoheight",
+            "\\sbox",
+            "\\savebox",
+            "\\usebox",
+            "\\adjustbox",
+            "\\span",
+            "\\hide",
+            "\\captionof",
+            "\\subfloat",
+            "\\subcaption",
+            "\\subcaptionbox",
             "\\stretch",
-            "\\widowpenalty", "\\clubpenalty", "\\interlinepenalty",
-            "\\hyphenpenalty", "\\exhyphenpenalty", "\\brokenpenalty",
-            "\\floatingpenalty", "\\hyphenation", "\\tolerance",
-            "\\pretolerance", "\\emergencystretch", "\\hbadness", "\\vbadness",
+            "\\widowpenalty",
+            "\\clubpenalty",
+            "\\interlinepenalty",
+            "\\hyphenpenalty",
+            "\\exhyphenpenalty",
+            "\\brokenpenalty",
+            "\\floatingpenalty",
+            "\\hyphenation",
+            "\\tolerance",
+            "\\pretolerance",
+            "\\emergencystretch",
+            "\\hbadness",
+            "\\vbadness",
         ];
         for prefix in &skip_cmds {
             if remaining.starts_with(prefix) {
                 self.position += prefix.len();
                 self.skip_whitespace_and_comments();
                 // Consume any braced arguments
-                while self.position < self.content.len() && self.content[self.position..].starts_with('{') {
+                while self.position < self.content.len()
+                    && self.content[self.position..].starts_with('{')
+                {
                     let _ = self.parse_braced_content();
                     self.skip_whitespace_and_comments();
                 }
                 // Consume optional [...] argument
-                if self.position < self.content.len() && self.content[self.position..].starts_with('[') {
+                if self.position < self.content.len()
+                    && self.content[self.position..].starts_with('[')
+                {
                     self.position += 1;
                     let _ = self.read_until(']');
                     self.position += 1;
@@ -1666,16 +1759,17 @@ impl TexParser {
             ("\\twocolumn", "twocolumn"),
         ];
         for (prefix, name) in &page_break_cmds {
-            if remaining.starts_with(prefix) {
+            if let Some(after) = remaining.strip_prefix(prefix) {
                 // Ensure we don't match a prefix of a longer command
-                let after = &remaining[prefix.len()..];
                 if after.starts_with(|c: char| c.is_alphabetic()) {
                     continue;
                 }
                 self.position += prefix.len();
                 // Optional [length] for \pagebreak and \newline
                 self.skip_whitespace_and_comments();
-                if self.position < self.content.len() && self.content[self.position..].starts_with('[') {
+                if self.position < self.content.len()
+                    && self.content[self.position..].starts_with('[')
+                {
                     self.position += 1;
                     let _ = self.read_until(']');
                     self.position += 1;
@@ -1692,20 +1786,23 @@ impl TexParser {
             self.position += "\\marginpar".len();
             self.skip_whitespace_and_comments();
             // Optional [outer note] argument
-            if self.position < self.content.len() && self.content[self.position..].starts_with('[') {
+            if self.position < self.content.len() && self.content[self.position..].starts_with('[')
+            {
                 self.position += 1;
                 let _ = self.read_until(']');
                 self.position += 1;
                 self.skip_whitespace_and_comments();
             }
-            if self.position < self.content.len() && self.content[self.position..].starts_with('{') {
+            if self.position < self.content.len() && self.content[self.position..].starts_with('{')
+            {
                 let _ = self.parse_braced_content();
             }
             return None;
         }
 
         // Reverse/normal margin par — skip
-        if remaining.starts_with("\\reversemarginpar") || remaining.starts_with("\\normalmarginpar") {
+        if remaining.starts_with("\\reversemarginpar") || remaining.starts_with("\\normalmarginpar")
+        {
             self.position += if remaining.starts_with("\\reversemarginpar") {
                 "\\reversemarginpar".len()
             } else {
@@ -1739,12 +1836,14 @@ impl TexParser {
         if remaining.starts_with("\\\\") {
             self.position += 2;
             // Optional * (prevents page break)
-            if self.position < self.content.len() && self.content[self.position..].starts_with('*') {
+            if self.position < self.content.len() && self.content[self.position..].starts_with('*')
+            {
                 self.position += 1;
             }
             // Optional [length] extra vertical space
             self.skip_whitespace_and_comments();
-            if self.position < self.content.len() && self.content[self.position..].starts_with('[') {
+            if self.position < self.content.len() && self.content[self.position..].starts_with('[')
+            {
                 self.position += 1;
                 let _ = self.read_until(']');
                 self.position += 1;
@@ -1943,10 +2042,10 @@ impl TexParser {
         }
 
         // Now borrow plugins mutably, after all self-borrows are done.
-        if let Some(plugins) = self.plugins.as_mut() {
-            if let Some(elem) = plugins.try_command(&name, &args) {
-                return Some(elem);
-            }
+        if let Some(plugins) = self.plugins.as_mut()
+            && let Some(elem) = plugins.try_command(&name, &args)
+        {
+            return Some(elem);
         }
 
         // No plugin handled it — restore position.
@@ -1964,11 +2063,11 @@ impl TexParser {
         let body_end = self.content[self.position..].find(&end_marker)?;
         let body = self.content[body_start..body_start + body_end].to_string();
 
-        if let Some(plugins) = self.plugins.as_mut() {
-            if let Some(elem) = plugins.try_environment(env_name, &body) {
-                self.position = body_start + body_end + end_marker.len();
-                return Some(elem);
-            }
+        if let Some(plugins) = self.plugins.as_mut()
+            && let Some(elem) = plugins.try_environment(env_name, &body)
+        {
+            self.position = body_start + body_end + end_marker.len();
+            return Some(elem);
         }
         None
     }
@@ -2501,11 +2600,13 @@ impl TexParser {
         let inner = sub_parser.parse();
         Some(TexElement::Command {
             name: "multicols".to_string(),
-            args: vec![inner
-                .iter()
-                .map(|e| format!("{e:?}"))
-                .collect::<Vec<_>>()
-                .join("")],
+            args: vec![
+                inner
+                    .iter()
+                    .map(|e| format!("{e:?}"))
+                    .collect::<Vec<_>>()
+                    .join(""),
+            ],
         })
     }
 
@@ -2584,14 +2685,16 @@ impl TexParser {
         self.position += end_marker.len();
         let mut sub_parser = TexParser::new(content);
         let inner = sub_parser.parse();
-        Some(TexElement::CodeBlock(inner
-            .iter()
-            .map(|e| match e {
-                TexElement::Text(t) => t.clone(),
-                _ => format!("{e:?}"),
-            })
-            .collect::<Vec<_>>()
-            .join("")))
+        Some(TexElement::CodeBlock(
+            inner
+                .iter()
+                .map(|e| match e {
+                    TexElement::Text(t) => t.clone(),
+                    _ => format!("{e:?}"),
+                })
+                .collect::<Vec<_>>()
+                .join(""),
+        ))
     }
 
     /// Parse `\begin{subfigure}{width} … \end{subfigure}` — sub-figure container.
@@ -2606,11 +2709,13 @@ impl TexParser {
         let inner = sub_parser.parse();
         Some(TexElement::Command {
             name: "subfigure".to_string(),
-            args: vec![inner
-                .iter()
-                .map(|e| format!("{e:?}"))
-                .collect::<Vec<_>>()
-                .join("")],
+            args: vec![
+                inner
+                    .iter()
+                    .map(|e| format!("{e:?}"))
+                    .collect::<Vec<_>>()
+                    .join(""),
+            ],
         })
     }
 

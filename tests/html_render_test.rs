@@ -82,18 +82,14 @@ fn html_math_display() {
 
 #[test]
 fn html_math_lines_align() {
-    let html = render_html(&doc(
-        r"\begin{align} a &= b \\ c &= d \end{align}",
-    ));
+    let html = render_html(&doc(r"\begin{align} a &= b \\ c &= d \end{align}"));
     assert_contains(&html, "a", "align line 1");
     assert_contains(&html, "c", "align line 2");
 }
 
 #[test]
 fn html_itemlist_unordered() {
-    let html = render_html(&doc(
-        r"\begin{itemize}\item First\item Second\end{itemize}",
-    ));
+    let html = render_html(&doc(r"\begin{itemize}\item First\item Second\end{itemize}"));
     assert_contains(&html, "First", "item 1");
     assert_contains(&html, "Second", "item 2");
     assert_contains(&html, "<ul", "ul tag");
@@ -137,17 +133,13 @@ fn html_proof() {
 
 #[test]
 fn html_codeblock() {
-    let html = render_html(&doc(
-        r"\begin{lstlisting}code here\end{lstlisting}",
-    ));
+    let html = render_html(&doc(r"\begin{lstlisting}code here\end{lstlisting}"));
     assert_contains(&html, "code here", "codeblock");
 }
 
 #[test]
 fn html_verbatim() {
-    let html = render_html(&doc(
-        r"\begin{verbatim}raw \text\end{verbatim}",
-    ));
+    let html = render_html(&doc(r"\begin{verbatim}raw \text\end{verbatim}"));
     assert_contains(&html, "raw", "verbatim");
 }
 
@@ -159,9 +151,7 @@ fn html_image() {
 
 #[test]
 fn html_table() {
-    let html = render_html(&doc(
-        r"\begin{tabular}{lc}A & B \\ C & D\end{tabular}",
-    ));
+    let html = render_html(&doc(r"\begin{tabular}{lc}A & B \\ C & D\end{tabular}"));
     assert_contains(&html, "A", "table cell A");
     assert_contains(&html, "D", "table cell D");
     assert_contains(&html, "<table", "table tag");
@@ -169,9 +159,7 @@ fn html_table() {
 
 #[test]
 fn html_colored_text() {
-    let html = render_html(&doc(
-        r"\textcolor{red}{Warning text.}",
-    ));
+    let html = render_html(&doc(r"\textcolor{red}{Warning text.}"));
     assert_contains(&html, "Warning text.", "colored text content");
 }
 
@@ -242,9 +230,7 @@ fn html_footnote() {
 
 #[test]
 fn html_caption() {
-    let html = render_html(&doc(
-        r"\begin{figure}\caption{Caption text.}\end{figure}",
-    ));
+    let html = render_html(&doc(r"\begin{figure}\caption{Caption text.}\end{figure}"));
     assert_contains(&html, "Caption text.", "caption");
 }
 
@@ -269,17 +255,13 @@ fn html_line_break() {
 
 #[test]
 fn html_flushleft() {
-    let html = render_html(&doc(
-        r"\begin{flushleft}Left text.\end{flushleft}",
-    ));
+    let html = render_html(&doc(r"\begin{flushleft}Left text.\end{flushleft}"));
     assert_contains(&html, "Left text.", "flushleft content");
 }
 
 #[test]
 fn html_flushright() {
-    let html = render_html(&doc(
-        r"\begin{flushright}Right text.\end{flushright}",
-    ));
+    let html = render_html(&doc(r"\begin{flushright}Right text.\end{flushright}"));
     assert_contains(&html, "Right text.", "flushright content");
 }
 
@@ -308,9 +290,7 @@ fn html_texttt() {
 
 #[test]
 fn html_href() {
-    let html = render_html(&doc(
-        r"\href{https://example.com}{Link text}",
-    ));
+    let html = render_html(&doc(r"\href{https://example.com}{Link text}"));
     assert_contains(&html, "https://example.com", "href url");
     assert_contains(&html, "Link text", "href text");
     assert_contains(&html, "<a ", "a tag");
@@ -419,18 +399,14 @@ fn html_multicolumn() {
 
 #[test]
 fn html_footnotemark_footnotetext() {
-    let html = render_html(&doc(
-        r"Text\footnotemark\ here.\footnotetext{Note.}",
-    ));
+    let html = render_html(&doc(r"Text\footnotemark\ here.\footnotetext{Note.}"));
     assert_contains(&html, "Text", "footnotemark text");
     assert_contains(&html, "Note.", "footnotetext");
 }
 
 #[test]
 fn html_linebreak_nopagebreak_samepage() {
-    let html = render_html(&doc(
-        r"A \linebreak B \nopagebreak C \samepage D",
-    ));
+    let html = render_html(&doc(r"A \linebreak B \nopagebreak C \samepage D"));
     assert_contains(&html, "A", "linebreak A");
     assert_contains(&html, "B", "linebreak B");
     assert_contains(&html, "C", "nopagebreak C");
@@ -455,9 +431,7 @@ fn html_font_declarations() {
 
 #[test]
 fn html_font_size_commands() {
-    let html = render_html(&doc(
-        r"\tiny T \small S \normalsize N \large L \Huge H",
-    ));
+    let html = render_html(&doc(r"\tiny T \small S \normalsize N \large L \Huge H"));
     assert_contains(&html, "T", "tiny");
     assert_contains(&html, "H", "Huge");
 }
@@ -539,9 +513,7 @@ fn html_index_glossary_appendix() {
 
 #[test]
 fn html_bibliography_bibliographystyle() {
-    let html = render_html(&doc(
-        r"\bibliography{refs}\bibliographystyle{plain}",
-    ));
+    let html = render_html(&doc(r"\bibliography{refs}\bibliographystyle{plain}"));
     assert_contains(&html, "refs", "bibliography arg");
 }
 
@@ -564,9 +536,7 @@ fn html_minipage() {
 
 #[test]
 fn html_displaymath_env() {
-    let html = render_html(&doc(
-        r"\begin{displaymath}E = mc^2\end{displaymath}",
-    ));
+    let html = render_html(&doc(r"\begin{displaymath}E = mc^2\end{displaymath}"));
     assert_contains(&html, "E = mc", "displaymath env");
 }
 
@@ -578,9 +548,7 @@ fn html_math_env() {
 
 #[test]
 fn html_eqnarray() {
-    let html = render_html(&doc(
-        r"\begin{eqnarray}a &=& b\end{eqnarray}",
-    ));
+    let html = render_html(&doc(r"\begin{eqnarray}a &=& b\end{eqnarray}"));
     assert_contains(&html, "a", "eqnarray a");
     assert_contains(&html, "b", "eqnarray b");
 }
@@ -595,9 +563,7 @@ fn html_counter_commands() {
 
 #[test]
 fn html_split_aligned_gathered() {
-    let html = render_html(&doc(
-        r"\[\begin{aligned}a &= b\end{aligned}\]",
-    ));
+    let html = render_html(&doc(r"\[\begin{aligned}a &= b\end{aligned}\]"));
     assert_contains(&html, "a", "aligned a");
     assert_contains(&html, "b", "aligned b");
 }
@@ -612,18 +578,14 @@ fn html_newpage_clearpage_pagebreak() {
 
 #[test]
 fn html_raggedright_noindent_centering() {
-    let html = render_html(&doc(
-        r"\raggedright A\raggedleft B\noindent C\centering D",
-    ));
+    let html = render_html(&doc(r"\raggedright A\raggedleft B\noindent C\centering D"));
     assert_contains(&html, "A", "raggedright A");
     assert_contains(&html, "D", "centering D");
 }
 
 #[test]
 fn html_includegraphics_with_options() {
-    let html = render_html(&doc(
-        r"\includegraphics[width=5cm,height=3cm]{logo.png}",
-    ));
+    let html = render_html(&doc(r"\includegraphics[width=5cm,height=3cm]{logo.png}"));
     assert_contains(&html, "logo.png", "image path with options");
 }
 
@@ -667,14 +629,14 @@ fn html_hrulefill() {
 // ==================== siunitx commands ====================
 
 #[test]
-fn html_siunitx_SI() {
+fn html_siunitx_si_num_unit() {
     let html = render_html(&doc(r"\SI{5}{\meter}"));
     assert_contains(&html, "5", "SI number in HTML");
     assert_contains(&html, "\\meter", "SI unit in HTML");
 }
 
 #[test]
-fn html_siunitx_SIrange() {
+fn html_siunitx_si_range() {
     let html = render_html(&doc(r"\SIrange{0}{100}{\celsius}"));
     assert_contains(&html, "0", "SIrange start in HTML");
     assert_contains(&html, "100", "SIrange end in HTML");
@@ -735,7 +697,9 @@ fn html_multicols() {
 
 #[test]
 fn html_wrapfigure() {
-    let html = render_html(&doc(r"\begin{wrapfigure}{r}{0.4\textwidth}Figure content.\end{wrapfigure}"));
+    let html = render_html(&doc(
+        r"\begin{wrapfigure}{r}{0.4\textwidth}Figure content.\end{wrapfigure}",
+    ));
     assert_contains(&html, "Figure content.", "wrapfigure content in HTML");
 }
 
@@ -749,7 +713,9 @@ fn html_wraptable() {
 
 #[test]
 fn html_tabbing() {
-    let html = render_html(&doc(r"\begin{tabbing}Name \= Score \\ Alice \> 95 \\\end{tabbing}"));
+    let html = render_html(&doc(
+        r"\begin{tabbing}Name \= Score \\ Alice \> 95 \\\end{tabbing}",
+    ));
     assert_contains(&html, "Alice", "tabbing content in HTML");
 }
 

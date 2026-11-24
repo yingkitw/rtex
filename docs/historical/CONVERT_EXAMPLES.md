@@ -1,3 +1,5 @@
+> **Historical document.** Kept for reference only; describes a superseded implementation. Current PDF generation uses the [pdfrs](https://crates.io/crates/pdfrs) engine.
+
 # Converting Examples
 
 This directory contains simple scripts to convert all LaTeX example files to PDFs.

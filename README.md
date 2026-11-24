@@ -1,15 +1,15 @@
 # rtex
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](Cargo.toml)
-[![Rust](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust](https://img.shields.io/badge/rust-1.90%2B-orange.svg)](https://www.rust-lang.org)
 [![Edition](https://img.shields.io/badge/edition-2024-blue.svg)](https://doc.rust-lang.org/edition-guide/)
-[![Tests](https://img.shields.io/badge/tests-785%2B-brightgreen.svg)](TODO.md)
+[![Tests](https://img.shields.io/badge/tests-804%2B-brightgreen.svg)](TODO.md)
 [![LaTeX commands](https://img.shields.io/badge/LaTeX%20commands-450%2B-informational.svg)](TODO.md)
 [![Math symbols](https://img.shields.io/badge/math%20symbols-618%2B-informational.svg)](TODO.md)
 [![Outputs](https://img.shields.io/badge/outputs-PDF%20%7C%20HTML%20%7C%20DOCX%20%7C%20EPUB-purple.svg)](#usage)
 [![LSP](https://img.shields.io/badge/LSP-rtex--lsp-blueviolet.svg)](docs/LSP.md)
 [![No TeX Live](https://img.shields.io/badge/TeX%20Live-not%20required-critical.svg)](#why-rtex)
-[![Repository](https://img.shields.io/badge/github-yingkitw%2Flatex--rs-181717?logo=github)](https://github.com/yingkitw/latex-rs)
+[![Repository](https://img.shields.io/badge/github-yingkitw%2Frtex-181717?logo=github)](https://github.com/yingkitw/rtex)
 
 A native TeX-to-document converter written in Rust. **No LaTeX installation required.**
 
@@ -236,9 +236,16 @@ The `examples/` directory contains various TeX files for testing:
 - `minimal.tex` - Simplest possible document
 - `sample.tex` - Comprehensive sample with multiple features
 - `math.tex` - Mathematical equations
+- `advanced_math.tex` - Greek letters, operators, roots, scripts
+- `quadratic.tex` - Quadratic formula
 - `table.tex` - Tables with booktabs
 - `lists.tex` - Itemized and enumerated lists
 - `code.tex` - Code listings with syntax highlighting
+- `features.tex` - Feature showcase
+- `extended.tex` - Extended feature set
+- `simple_test.tex` - Inline math smoke test
+
+See [examples/README.md](examples/README.md) for descriptions.
 
 Try them:
 
@@ -262,7 +269,7 @@ cargo test
 ```
 
 The test suite includes:
-- 794+ comprehensive tests (584 lib unit + 209 integration + 1 doc; 3 ignored golden-file generators)
+- 804 passing tests (594 lib unit + 209 integration + 1 doc test) and 3 ignored (2 golden-file generators in `round_trip_test.rs`, 1 example doctest)
 - PDF generation verification
 - File size validation
 - PDF header verification

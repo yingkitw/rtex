@@ -490,7 +490,10 @@ mod tests {
         // \providecommand must not overwrite a prior \newcommand definition.
         let mut store = MacroStore::new();
         store.extract_definitions("\\newcommand{\\foo}{first}\\providecommand{\\foo}{second}");
-        assert_eq!(store.defs["foo"].body, "first", "providecommand must keep the existing definition");
+        assert_eq!(
+            store.defs["foo"].body, "first",
+            "providecommand must keep the existing definition"
+        );
         assert_eq!(store.expand_all("\\foo"), "first");
     }
 
@@ -537,7 +540,10 @@ mod tests {
         store.extract_definitions("\\newcommand{\\inner}{X}\\newcommand{\\outer}{\\inner Y}");
         // \outer expands to \inner Y, then \inner expands to X Y
         let result = store.expand_all("\\outer");
-        assert!(result.contains('X'), "nested expansion should produce X, got: {result}");
+        assert!(
+            result.contains('X'),
+            "nested expansion should produce X, got: {result}"
+        );
     }
 
     #[test]

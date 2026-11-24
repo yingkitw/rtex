@@ -26,6 +26,7 @@ All foundational phases are done. Key milestones:
 - **Intermediate artifacts** — `--keep-intermediate` writes expanded TeX, AST JSON, metadata
 - **PDF optimization** — font subsetting, FlateDecode compression, minimal object graph
 - **Code quality audit** — zero clippy warnings, dead code removed, `thiserror` v2, `anyhow` removed
+- **Hygiene pass (2026-10-30)** — clippy back to 0 warnings (16 fixed: 11 collapsible-if via let-chains, 2 manual-strip, 2 duplicate symbol-table arms removed, 1 push_str), `cargo fmt` applied (196 hunks, 20 files), `rust-version = "1.90"` declared in Cargo.toml. No CI workflow — explicitly declined by the user (see MEMORY.md).
 - **Expanded math accents** — 19 accent commands (`\vec`, `\hat`, `\tilde`, `\bar`, `\dot`, `\ddot`, `\check`, `\breve`, `\acute`, `\grave`, `\mathring`, `\widehat`, `\widetilde`, `\overrightarrow`, `\overleftarrow`, `\overline`, `\underline`, `\dddot`, `\ddddot`) with Unicode combining characters
 - **Expanded ref/cite commands** — `\eqref`, `\autoref`, `\nameref`, `\cref`, `\Cref`, `\nocite`
 - **Expanded skip commands** — `\pagestyle`, `\thispagestyle`, `\pagenumbering`, `\definecolor`
@@ -125,17 +126,17 @@ All foundational phases are done. Key milestones:
 ## Metrics & Goals
 
 ### Current Status
-- Tests: 808 (see `cargo test`; 804 passing, 3 ignored golden-file generators)
+- Tests: 804 passing (see `cargo test`; 3 ignored — 2 golden-file generators in `round_trip_test.rs`, 1 example doctest in `src/utils.rs`)
 - PDF: pdfrs crate; `/Producer` stamps `rtex/pdfrs`
 - Math: 618 Unicode symbols + pdfrs display layout for `\frac` / `\sqrt` (vinculum) / `pmatrix`/`bmatrix`/`vmatrix` grid
 - LaTeX commands: 450+
 - Macros: `\newcommand`, `\renewcommand`, `\providecommand`, `\def`
 - Documentation: README / ARCHITECTURE / SPEC aligned with current implementation
 - File size: ~750 bytes for ASCII-only PDFs; ~385 KB for Unicode/math (DejaVu subset)
-- Clippy: 10 warnings (pre-existing, in pdfrs and parser)
+- Clippy: 0 warnings (`--all-targets -D warnings`, verified locally before ship); `cargo fmt --check` clean; MSRV 1.90 declared via `rust-version`
 
 ### Target Goals
-- Tests: 794 ✓ (target was 600+)
+- Tests: 804 ✓ (target was 600+)
 - Math symbols: 618 ✓ (target was 600+)
 - LaTeX commands: 450+ ✓ (target was 400+)
 - File size: <100 KB for ASCII-only; <500 KB for Unicode/math

@@ -30,10 +30,11 @@ impl TexParser {
 
         self.skip_whitespace_and_comments();
 
-        self.parse_braced_content().map(|title| TexElement::Section {
-            level: level as usize,
-            title: clean_title(&title),
-        })
+        self.parse_braced_content()
+            .map(|title| TexElement::Section {
+                level: level as usize,
+                title: clean_title(&title),
+            })
     }
 
     /// Parse a generic one-argument command (\title, \author, \date, …).
@@ -128,7 +129,10 @@ impl TexParser {
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty())
             .collect();
-        Some(TexElement::Citation { keys, kind: "cite".to_string() })
+        Some(TexElement::Citation {
+            keys,
+            kind: "cite".to_string(),
+        })
     }
 
     /// Parse `\nocite{key1,key2}` — adds entries to bibliography without printing text.
@@ -141,7 +145,10 @@ impl TexParser {
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty())
             .collect();
-        Some(TexElement::Citation { keys, kind: "nocite".to_string() })
+        Some(TexElement::Citation {
+            keys,
+            kind: "nocite".to_string(),
+        })
     }
 
     /// Parse biblatex citation variants: `\textcite`, `\parencite`, `\footcite`,
@@ -161,7 +168,10 @@ impl TexParser {
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty())
             .collect();
-        Some(TexElement::Citation { keys, kind: cmd_name[1..].to_string() })
+        Some(TexElement::Citation {
+            keys,
+            kind: cmd_name[1..].to_string(),
+        })
     }
 
     /// Parse `\label{key}`.
@@ -176,7 +186,12 @@ impl TexParser {
     pub(super) fn parse_ref(&mut self) -> Option<TexElement> {
         let remaining = &self.content[self.position..];
         let cmd_len = [
-            "\\eqref", "\\autoref", "\\nameref", "\\cref", "\\Cref", "\\ref",
+            "\\eqref",
+            "\\autoref",
+            "\\nameref",
+            "\\cref",
+            "\\Cref",
+            "\\ref",
         ]
         .iter()
         .find_map(|cmd| {
@@ -594,7 +609,9 @@ impl TexParser {
         }
 
         // {text}
-        let text = if self.position < self.content.len() && self.content[self.position..].starts_with('{') {
+        let text = if self.position < self.content.len()
+            && self.content[self.position..].starts_with('{')
+        {
             self.parse_braced_content().unwrap_or_default()
         } else {
             String::new()
@@ -627,7 +644,9 @@ impl TexParser {
         }
 
         // {text}
-        let text = if self.position < self.content.len() && self.content[self.position..].starts_with('{') {
+        let text = if self.position < self.content.len()
+            && self.content[self.position..].starts_with('{')
+        {
             self.parse_braced_content().unwrap_or_default()
         } else {
             String::new()
@@ -672,14 +691,14 @@ pub(super) fn clean_title(title: &str) -> String {
                     let before_trim = &title[j..];
                     let trimmed = before_trim.trim_start();
                     j += before_trim.len() - trimmed.len();
-                    if let Some(after) = trimmed.strip_prefix('{') {
-                        if let Some(end) = after.find('}') {
-                            if kept.is_empty() {
-                                kept = after[..end].to_string();
-                            }
-                            j += 1 + end + 1;
-                            continue;
+                    if let Some(after) = trimmed.strip_prefix('{')
+                        && let Some(end) = after.find('}')
+                    {
+                        if kept.is_empty() {
+                            kept = after[..end].to_string();
                         }
+                        j += 1 + end + 1;
+                        continue;
                     }
                     break;
                 }

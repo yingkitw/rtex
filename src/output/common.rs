@@ -397,7 +397,7 @@ fn render_command_html(name: &str, args: &[String], out: &mut String) {
         }
         "SIrange" if args.len() >= 3 => {
             out.push_str(&escape_html(&args[0]));
-            out.push_str("–");
+            out.push('–');
             out.push_str(&escape_html(&args[1]));
             out.push(' ');
             out.push_str(&escape_html(&args[2]));
@@ -539,7 +539,11 @@ fn collect_plain_text(elements: &[TexElement], out: &mut String) {
             TexElement::Citation { keys, kind } => {
                 if kind == "nocite" {
                     // nocite produces no visible text
-                } else if kind == "parencite" || kind == "autocite" || kind == "autocite*" || kind == "smartcite" {
+                } else if kind == "parencite"
+                    || kind == "autocite"
+                    || kind == "autocite*"
+                    || kind == "smartcite"
+                {
                     out.push('(');
                     out.push_str(&keys.join(", "));
                     out.push(')');
@@ -547,7 +551,17 @@ fn collect_plain_text(elements: &[TexElement], out: &mut String) {
                     out.push('[');
                     out.push_str(&keys.join(", "));
                     out.push(']');
-                } else if matches!(kind.as_str(), "citeauthor" | "citeauthor*" | "citeyear" | "citeyear*" | "citetitle" | "fullcite" | "notecite" | "volcite") {
+                } else if matches!(
+                    kind.as_str(),
+                    "citeauthor"
+                        | "citeauthor*"
+                        | "citeyear"
+                        | "citeyear*"
+                        | "citetitle"
+                        | "fullcite"
+                        | "notecite"
+                        | "volcite"
+                ) {
                     out.push_str(&keys.join(", "));
                 } else if kind == "supercite" {
                     out.push_str(&format!("^{}", keys.join(", ")));
@@ -615,9 +629,18 @@ mod tests {
     #[test]
     fn test_extract_metadata_full() {
         let elements = vec![
-            TexElement::Command { name: "title".into(), args: vec!["My Doc".into()] },
-            TexElement::Command { name: "author".into(), args: vec!["Alice".into()] },
-            TexElement::Command { name: "date".into(), args: vec!["2024".into()] },
+            TexElement::Command {
+                name: "title".into(),
+                args: vec!["My Doc".into()],
+            },
+            TexElement::Command {
+                name: "author".into(),
+                args: vec!["Alice".into()],
+            },
+            TexElement::Command {
+                name: "date".into(),
+                args: vec!["2024".into()],
+            },
         ];
         let meta = extract_metadata(&elements);
         assert_eq!(meta.title, Some("My Doc".to_string()));
@@ -635,9 +658,10 @@ mod tests {
 
     #[test]
     fn test_extract_metadata_partial() {
-        let elements = vec![
-            TexElement::Command { name: "title".into(), args: vec!["T".into()] },
-        ];
+        let elements = vec![TexElement::Command {
+            name: "title".into(),
+            args: vec!["T".into()],
+        }];
         let meta = extract_metadata(&elements);
         assert_eq!(meta.title, Some("T".to_string()));
         assert_eq!(meta.author, None);
@@ -666,7 +690,10 @@ mod tests {
     #[test]
     fn test_plain_text_with_section() {
         let elements = vec![
-            TexElement::Section { level: 1, title: "Intro".into() },
+            TexElement::Section {
+                level: 1,
+                title: "Intro".into(),
+            },
             TexElement::Text("Body text".into()),
         ];
         let result = plain_text_from_elements(&elements);
@@ -676,18 +703,17 @@ mod tests {
 
     #[test]
     fn test_plain_text_with_math() {
-        let elements = vec![
-            TexElement::MathInline("\\alpha".into()),
-        ];
+        let elements = vec![TexElement::MathInline("\\alpha".into())];
         let result = plain_text_from_elements(&elements);
         assert!(result.contains('α'));
     }
 
     #[test]
     fn test_plain_text_with_citation() {
-        let elements = vec![
-            TexElement::Citation { keys: vec!["smith2020".into(), "jones2021".into()], kind: "cite".to_string() },
-        ];
+        let elements = vec![TexElement::Citation {
+            keys: vec!["smith2020".into(), "jones2021".into()],
+            kind: "cite".to_string(),
+        }];
         let result = plain_text_from_elements(&elements);
         assert!(result.contains("smith2020"));
         assert!(result.contains("jones2021"));
@@ -715,7 +741,14 @@ mod tests {
     fn plain_text_spacing_inserts_space() {
         // Regression: \, \: \; \  \quad \qquad were dropped by the
         // plain-text path (used by DOCX), concatenating adjacent words.
-        for cmd in ["comma", "semicolon", "colon", "control_space", "quad", "qquad"] {
+        for cmd in [
+            "comma",
+            "semicolon",
+            "colon",
+            "control_space",
+            "quad",
+            "qquad",
+        ] {
             let elements = vec![
                 TexElement::Text("Hello".into()),
                 TexElement::Command {

@@ -1,3 +1,5 @@
+> **Historical document.** Kept for reference only; describes a superseded implementation. Current PDF generation uses the [pdfrs](https://crates.io/crates/pdfrs) engine.
+
 # PDF Generation Improvements - Learning from pdfrs
 
 ## Overview

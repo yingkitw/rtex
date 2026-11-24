@@ -76,13 +76,13 @@ fn convert_text_ligatures(text: &str) -> String {
         let remaining = &text[index..];
 
         // Pass inline math spans through untouched.
-        if remaining.starts_with('$') {
-            if let Some(rel) = remaining[1..].find('$') {
-                let end = 1 + rel;
-                result.push_str(&remaining[..=end]);
-                index += end + 1;
-                continue;
-            }
+        if remaining.starts_with('$')
+            && let Some(rel) = remaining[1..].find('$')
+        {
+            let end = 1 + rel;
+            result.push_str(&remaining[..=end]);
+            index += end + 1;
+            continue;
         }
 
         if remaining.starts_with("---") {
@@ -137,10 +137,7 @@ mod tests {
     fn ligatures_skipped_in_inline_math() {
         // `--` inside math is two minus signs, not an en-dash.
         assert_eq!(convert_text_ligatures("$a -- b$"), "$a -- b$");
-        assert_eq!(
-            convert_text_ligatures("see $x--y$ here"),
-            "see $x--y$ here"
-        );
+        assert_eq!(convert_text_ligatures("see $x--y$ here"), "see $x--y$ here");
     }
 
     #[test]

@@ -1,3 +1,5 @@
+> **Historical document.** Kept for reference only; describes a superseded implementation. Current PDF generation uses the [pdfrs](https://crates.io/crates/pdfrs) engine.
+
 # ✅ Migration from lopdf to Custom PDF Generation - COMPLETE
 
 ## Summary

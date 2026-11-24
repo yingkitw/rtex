@@ -2,12 +2,12 @@
 
 ## Test Organization
 
-`cargo test` runs the full suite by default — **786 passing tests, 3 ignored**, completing in ~7 seconds. PDF-generating tests are **not** marked `#[ignore]`; they run as part of the default suite because the pdfrs engine is fast and needs no external tools.
+`cargo test` runs the full suite by default — **804 passing tests, 3 ignored**, completing in ~7 seconds. PDF-generating tests are **not** marked `#[ignore]`; they run as part of the default suite because the pdfrs engine is fast and needs no external tools.
 
-Only three tests are `#[ignore]`d, all golden-file generators that write fixtures rather than assert on them:
+Only three tests are `#[ignore]`d — two golden-file generators that write fixtures rather than assert on them, and one example doctest:
 - `round_trip_test.rs::generate_golden_files`
 - `round_trip_test.rs::test_golden_file_minimal`
-- `src/utils.rs` doctest (feature-gated example)
+- the `extract_braced` example doctest in `src/utils.rs`
 
 Run them explicitly with `cargo test -- --ignored`.
 

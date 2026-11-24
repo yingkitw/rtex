@@ -270,5 +270,9 @@ rtex/
 ├── README.md               # User documentation
 ├── ARCHITECTURE.md         # This file
 ├── SPEC.md                 # Interface specification
-└── TODO.md                 # Task tracking
+├── TODO.md                 # Task tracking
+├── MEMORY.md               # Harvested patterns and lessons
+├── AGENTS.md               # Development loop definition
+├── CONTRIBUTING.md         # Contributor guide
+└── SETUP.md                # Build and run guide
 ```

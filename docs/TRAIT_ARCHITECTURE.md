@@ -69,8 +69,9 @@ These are structs, intentionally — they have a single implementation and
 wrapping them in traits would add indirection without benefit:
 
 - **`TexParser`** (`src/parser/mod.rs`) — recursive-descent parser producing
-  `Vec<TexElement>`. 1015-line `parse_next()` is monolithic by necessity
-  (borrow checker; see `TODO.md` Known Technical Debt).
+  `Vec<TexElement>`. `parse_next()` is a ~60-line ordered dispatcher over
+  9 `try_*` phase methods (refactored 2026-09-13; see `MEMORY.md` "Parser Phase
+  Dispatch").
 - **`MathFormatter`** (`src/math_formatter.rs`) — orchestrates math
   formatting by delegating to `math/{symbols,scripts,radicals,fractions}`
   submodules. 618+ Unicode symbol mappings.

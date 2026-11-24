@@ -1,6 +1,8 @@
 use clap::{CommandFactory, Parser};
 use clap_complete::{Shell, generate};
-use rtex::{ConsoleReporter, ConversionOptions, LatexError, OutputFormat, StreamingConverter, watch_single};
+use rtex::{
+    ConsoleReporter, ConversionOptions, LatexError, OutputFormat, StreamingConverter, watch_single,
+};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -11,7 +13,11 @@ struct Cli {
     #[arg(help = "Input TeX file path")]
     input: Option<PathBuf>,
 
-    #[arg(short, long, help = "Output file path (ignored when multiple formats are requested)")]
+    #[arg(
+        short,
+        long,
+        help = "Output file path (ignored when multiple formats are requested)"
+    )]
     output: Option<PathBuf>,
 
     #[arg(
@@ -83,10 +89,7 @@ fn build_options(cli: &Cli, format: OutputFormat) -> ConversionOptions {
     }
 }
 
-fn build_converter(
-    cli: &Cli,
-    options: ConversionOptions,
-) -> StreamingConverter<ConsoleReporter> {
+fn build_converter(cli: &Cli, options: ConversionOptions) -> StreamingConverter<ConsoleReporter> {
     StreamingConverter::with_reporter(ConsoleReporter)
         .with_options(options)
         .with_incremental(!cli.no_incremental)
@@ -118,7 +121,11 @@ fn convert_one(
     }
     let mut converter = build_converter(cli, build_options(cli, format));
     converter.convert(input, output)?;
-    println!("Successfully converted {} to {}", input.display(), output.display());
+    println!(
+        "Successfully converted {} to {}",
+        input.display(),
+        output.display()
+    );
     Ok(())
 }
 
@@ -139,10 +146,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
 
-    let input_path = cli.input.clone().ok_or_else(|| {
-        LatexError::ConfigError {
-            message: "input file path is required (use --completions SHELL to generate completions instead)".to_string(),
-        }
+    let input_path = cli.input.clone().ok_or_else(|| LatexError::ConfigError {
+        message:
+            "input file path is required (use --completions SHELL to generate completions instead)"
+                .to_string(),
     })?;
 
     let formats = parse_formats(&cli.format)?;
@@ -182,7 +189,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         .with_force_rebuild(force)
                         .with_keep_intermediate(keep_intermediate);
                     converter.convert(inp, &out)?;
-                    println!("Successfully converted {} to {}", inp.display(), out.display());
+                    println!(
+                        "Successfully converted {} to {}",
+                        inp.display(),
+                        out.display()
+                    );
                 }
                 Ok(())
             });
