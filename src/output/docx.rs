@@ -10,14 +10,16 @@ use crate::parser::TexElement;
 
 use super::common::{escape_xml, extract_metadata, plain_text_from_elements, render_elements_html};
 
-pub fn render(elements: &[TexElement]) -> Result<Vec<u8>, LatexError> {
+pub fn render(elements: &[TexElement], language: Option<&str>) -> Result<Vec<u8>, LatexError> {
     let meta = extract_metadata(elements);
     let mut html_body = String::new();
     render_elements_html(elements, &mut html_body);
     let plain = plain_text_from_elements(elements);
 
     let title = meta.title.as_deref().unwrap_or("Document");
+    let lang = language.unwrap_or("en");
     let document_xml = build_document_xml(title, &plain, &html_body);
+    let styles_xml = build_styles_xml(lang);
     let content_types = CONTENT_TYPES;
     let rels = PACKAGE_RELS;
     let doc_rels = DOCUMENT_RELS;
@@ -40,6 +42,11 @@ pub fn render(elements: &[TexElement]) -> Result<Vec<u8>, LatexError> {
     zip.start_file("word/_rels/document.xml.rels", options)
         .map_err(|e| docx_error(e.to_string()))?;
     zip.write_all(doc_rels.as_bytes())
+        .map_err(|e| docx_error(e.to_string()))?;
+
+    zip.start_file("word/styles.xml", options)
+        .map_err(|e| docx_error(e.to_string()))?;
+    zip.write_all(styles_xml.as_bytes())
         .map_err(|e| docx_error(e.to_string()))?;
 
     zip.start_file("word/document.xml", options)
@@ -93,11 +100,26 @@ fn paragraph_xml(text: &str, heading: bool) -> String {
     }
 }
 
+/// Build `word/styles.xml` with the document language in `docDefaults`
+/// (drives Word's spell-check language).
+fn build_styles_xml(language: &str) -> String {
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault><w:rPr><w:lang w:val="{}"/></w:rPr></w:rPrDefault>
+  </w:docDefaults>
+</w:styles>"#,
+        escape_xml(language)
+    )
+}
+
 const CONTENT_TYPES: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
   <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
 </Types>"#;
 
 const PACKAGE_RELS: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -106,7 +128,9 @@ const PACKAGE_RELS: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="y
 </Relationships>"#;
 
 const DOCUMENT_RELS: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>"#;
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>"#;
 
 const DOCUMENT_HEADER: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">

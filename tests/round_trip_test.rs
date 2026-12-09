@@ -1578,3 +1578,142 @@ Text after penalty commands.
     let pdf = convert_latex_to_bytes(latex).expect("penalty commands must convert");
     validate_pdf_structure(&pdf).expect("penalty commands PDF structure invalid");
 }
+
+#[test]
+fn test_babel_language_flows_to_html() {
+    let latex = r#"\documentclass{article}
+\usepackage[french]{babel}
+\begin{document}
+\section{Intro}
+Bonjour.
+\end{document}"#;
+    let bytes = rtex::convert_tex_string(latex, rtex::OutputFormat::Html)
+        .expect("babel document must convert to HTML");
+    let html = String::from_utf8(bytes).unwrap();
+    assert!(
+        html.contains("<html lang=\"fr\">"),
+        "HTML must carry the babel language tag"
+    );
+}
+
+#[test]
+fn test_babel_language_flows_to_epub() {
+    let latex = r#"\documentclass{article}
+\usepackage[ngerman]{babel}
+\begin{document}
+\section{Intro}
+Hallo.
+\end{document}"#;
+    let bytes = rtex::convert_tex_string(latex, rtex::OutputFormat::Epub)
+        .expect("babel document must convert to EPUB");
+    let cursor = std::io::Cursor::new(bytes);
+    let mut archive = zip::ZipArchive::new(cursor).expect("EPUB should be a valid zip");
+    let opf_str = {
+        let mut opf = archive
+            .by_name("OEBPS/content.opf")
+            .expect("EPUB should contain content.opf");
+        let mut s = String::new();
+        std::io::Read::read_to_string(&mut opf, &mut s).unwrap();
+        s
+    };
+    assert!(
+        opf_str.contains("<dc:language>de</dc:language>"),
+        "EPUB OPF must carry the babel language tag"
+    );
+    let chapter_str = {
+        let mut chapter = archive
+            .by_name("OEBPS/chapter.xhtml")
+            .expect("EPUB should contain chapter.xhtml");
+        let mut s = String::new();
+        std::io::Read::read_to_string(&mut chapter, &mut s).unwrap();
+        s
+    };
+    assert!(
+        chapter_str.contains("<html lang=\"de\">"),
+        "EPUB chapter XHTML must carry the babel language tag"
+    );
+}
+
+#[test]
+fn test_no_babel_defaults_to_en() {
+    let latex = r#"\documentclass{article}
+\begin{document}
+Hello.
+\end{document}"#;
+    let bytes = rtex::convert_tex_string(latex, rtex::OutputFormat::Html)
+        .expect("plain document must convert to HTML");
+    let html = String::from_utf8(bytes).unwrap();
+    assert!(
+        html.contains("<html lang=\"en\">"),
+        "documents without babel default to lang=en"
+    );
+}
+
+#[test]
+fn test_babel_language_flows_to_docx() {
+    let latex = r#"\documentclass{article}
+\usepackage[italian]{babel}
+\begin{document}
+\section{Intro}
+Ciao.
+\end{document}"#;
+    let bytes = rtex::convert_tex_string(latex, rtex::OutputFormat::Docx)
+        .expect("babel document must convert to DOCX");
+    let cursor = std::io::Cursor::new(bytes);
+    let mut archive = zip::ZipArchive::new(cursor).expect("DOCX should be a valid zip");
+    let styles_str = {
+        let mut styles = archive
+            .by_name("word/styles.xml")
+            .expect("DOCX should contain word/styles.xml");
+        let mut s = String::new();
+        std::io::Read::read_to_string(&mut styles, &mut s).unwrap();
+        s
+    };
+    assert!(
+        styles_str.contains("<w:lang w:val=\"it\"/>"),
+        "DOCX styles.xml must carry the babel language tag"
+    );
+}
+
+#[test]
+fn test_tagged_pdf_carries_lang_and_structure() {
+    let latex = r#"\documentclass{article}
+\usepackage[french]{babel}
+\title{Doc Accessible}
+\begin{document}
+\section{Intro}
+Bonjour.
+\end{document}"#;
+    let options = rtex::ConversionOptions {
+        tagged_pdf: true,
+        ..Default::default()
+    };
+    let bytes = rtex::NativeTexConverter::with_options(options)
+        .convert_string(latex)
+        .expect("tagged conversion must succeed");
+    let content = String::from_utf8_lossy(&bytes);
+    assert!(
+        content.contains("/Lang (fr)"),
+        "tagged PDF must carry the babel language in /Lang"
+    );
+    assert!(content.contains("/MarkInfo"), "tagged PDF must be marked");
+    assert!(
+        content.contains("/StructTreeRoot"),
+        "tagged PDF must carry a structure tree"
+    );
+}
+
+#[test]
+fn test_untagged_pdf_has_no_lang() {
+    let latex = r#"\documentclass{article}
+\begin{document}
+Hello.
+\end{document}"#;
+    let bytes = rtex::convert_tex_string(latex, rtex::OutputFormat::Pdf)
+        .expect("plain conversion must succeed");
+    let content = String::from_utf8_lossy(&bytes);
+    assert!(
+        !content.contains("/Lang"),
+        "default output must not carry /Lang"
+    );
+}

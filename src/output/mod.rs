@@ -69,20 +69,24 @@ pub fn render_elements(
     elements: Vec<TexElement>,
     format: OutputFormat,
 ) -> Result<Vec<u8>, LatexError> {
-    render_elements_in_dir(elements, format, None)
+    render_elements_in_dir(elements, format, None, None, false)
 }
 
-/// Like [`render_elements`] with an optional base directory for relative images (PDF).
+/// Like [`render_elements`] with an optional base directory for relative images (PDF),
+/// an optional document language (BCP-47 tag, from `\usepackage[lang]{babel}`),
+/// and a tagged-PDF (PDF/UA) request.
 pub fn render_elements_in_dir(
     elements: Vec<TexElement>,
     format: OutputFormat,
     image_base: Option<&std::path::Path>,
+    language: Option<&str>,
+    tagged_pdf: bool,
 ) -> Result<Vec<u8>, LatexError> {
     match format {
-        OutputFormat::Pdf => render_pdf(elements, image_base),
-        OutputFormat::Html => html::render(&elements),
-        OutputFormat::Docx => docx::render(&elements),
-        OutputFormat::Epub => epub::render(&elements),
+        OutputFormat::Pdf => render_pdf(elements, image_base, language, tagged_pdf),
+        OutputFormat::Html => html::render(&elements, language),
+        OutputFormat::Docx => docx::render(&elements, language),
+        OutputFormat::Epub => epub::render(&elements, language),
     }
 }
 
@@ -90,11 +94,23 @@ pub fn render_elements_in_dir(
 fn render_pdf(
     elements: Vec<TexElement>,
     image_base: Option<&std::path::Path>,
+    language: Option<&str>,
+    tagged_pdf: bool,
 ) -> Result<Vec<u8>, LatexError> {
-    let options = PdfRenderOptions {
+    let mut options = PdfRenderOptions {
         image_base_dir: image_base.map(std::path::Path::to_path_buf),
         ..Default::default()
     };
+    if language.is_some() || tagged_pdf {
+        let mut accessibility = options.accessibility.unwrap_or_default();
+        if let Some(lang) = language {
+            accessibility = accessibility.with_language(lang.to_string());
+        }
+        if tagged_pdf {
+            accessibility = accessibility.with_tagged_pdf(true);
+        }
+        options.accessibility = Some(accessibility);
+    }
     let bytes = render_pdf_bytes(&elements, options)?;
     Ok(bytes)
 }
@@ -134,6 +150,82 @@ Hello \textbf{world} and $x^2$.
         assert!(html.contains("<!DOCTYPE html>"));
         assert!(html.contains("<h2>Intro</h2>"));
         assert!(html.contains("<strong>world</strong>"));
+    }
+
+    #[test]
+    fn render_html_language_defaults_to_en() {
+        let bytes = render_elements(sample_elements(), OutputFormat::Html).unwrap();
+        let html = String::from_utf8(bytes).unwrap();
+        assert!(html.contains("<html lang=\"en\">"));
+    }
+
+    #[test]
+    fn render_html_and_epub_use_document_language() {
+        let html_bytes = render_elements_in_dir(
+            sample_elements(),
+            OutputFormat::Html,
+            None,
+            Some("fr"),
+            false,
+        )
+        .unwrap();
+        let html = String::from_utf8(html_bytes).unwrap();
+        assert!(html.contains("<html lang=\"fr\">"));
+
+        let epub_bytes = render_elements_in_dir(
+            sample_elements(),
+            OutputFormat::Epub,
+            None,
+            Some("fr"),
+            false,
+        )
+        .unwrap();
+        let opf = zip_entry(&epub_bytes, "OEBPS/content.opf");
+        assert!(opf.contains("<dc:language>fr</dc:language>"));
+        let chapter = zip_entry(&epub_bytes, "OEBPS/chapter.xhtml");
+        assert!(chapter.contains("<html lang=\"fr\">"));
+    }
+
+    #[test]
+    fn render_epub_language_defaults_to_en() {
+        let bytes = render_elements(sample_elements(), OutputFormat::Epub).unwrap();
+        let opf = zip_entry(&bytes, "OEBPS/content.opf");
+        assert!(opf.contains("<dc:language>en</dc:language>"));
+    }
+
+    #[test]
+    fn render_docx_carries_document_language() {
+        let bytes = render_elements_in_dir(
+            sample_elements(),
+            OutputFormat::Docx,
+            None,
+            Some("fr"),
+            false,
+        )
+        .unwrap();
+        let styles = zip_entry(&bytes, "word/styles.xml");
+        assert!(styles.contains("<w:lang w:val=\"fr\"/>"));
+        let content_types = zip_entry(&bytes, "[Content_Types].xml");
+        assert!(content_types.contains("word/styles.xml"));
+        let doc_rels = zip_entry(&bytes, "word/_rels/document.xml.rels");
+        assert!(doc_rels.contains("styles.xml"));
+    }
+
+    #[test]
+    fn render_docx_language_defaults_to_en() {
+        let bytes = render_elements(sample_elements(), OutputFormat::Docx).unwrap();
+        let styles = zip_entry(&bytes, "word/styles.xml");
+        assert!(styles.contains("<w:lang w:val=\"en\"/>"));
+    }
+
+    /// Read a decompressed entry from a zip archive (EPUB/DOCX) as a String.
+    fn zip_entry(bytes: &[u8], name: &str) -> String {
+        let cursor = std::io::Cursor::new(bytes.to_vec());
+        let mut archive = zip::ZipArchive::new(cursor).expect("valid zip archive");
+        let mut file = archive.by_name(name).expect("zip entry exists");
+        let mut content = String::new();
+        std::io::Read::read_to_string(&mut file, &mut content).expect("utf8 entry");
+        content
     }
 
     #[test]

@@ -38,7 +38,7 @@ rtex is a **native** TeX-to-document converter written in Rust. It parses a prac
 
 - Full TeX compatibility (TikZ, PGF, raw `\catcode` execution)
 - xelatex/lualatex engine emulation
-- PDF/A, tagged PDF, ICC color profiles
+- PDF/A, ICC color profiles
 - Web UI and GUI (library/CLI only)
 
 ## Technical Stack
@@ -75,3 +75,16 @@ rtex is a **native** TeX-to-document converter written in Rust. It parses a prac
 ## CLI
 
 `--format` accepts a comma-separated list of output formats; multiple formats emit one file each in `output/{stem}.{ext}`. `-o/--output` is ignored when multiple formats are requested.
+
+`--tagged-pdf` generates a tagged PDF (PDF/UA accessibility structure): `/MarkInfo << /Marked true >>`, a `/StructTreeRoot` structure tree, `/Lang` from the babel document language, and `/Title` from `\title{...}` in the Info dictionary. Without the flag, output is untagged and carries no `/Lang`.
+
+## Document Language
+
+`\usepackage[<lang>]{babel}` in the preamble sets the document language. The first recognized Babel language option is mapped to a BCP-47 tag (~35 common names: `french`→`fr`, `ngerman`→`de`, `american`→`en-US`, `brazil`→`pt-BR`, ...). Unrecognized options (`T1`, `utf8`) and option-less `\usepackage{babel}` are ignored — the language defaults to `en`.
+
+Backend behavior:
+
+- **HTML**: `<html lang="...">`
+- **EPUB**: `<dc:language>` in `content.opf` and `lang` on the chapter XHTML
+- **DOCX**: `<w:lang w:val="..."/>` in the `word/styles.xml` docDefaults (drives Word's spell-check language)
+- **PDF**: the language is passed to pdfrs `AccessibilityOptions` and emitted as the `/Lang` catalog entry when `--tagged-pdf` is requested (pdfrs emits `/Lang` only for tagged PDFs)

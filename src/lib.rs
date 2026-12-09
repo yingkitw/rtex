@@ -78,6 +78,7 @@ pub struct ConversionOptions {
     pub fetch_packages: bool,
     pub package_cache: Option<std::path::PathBuf>,
     pub keep_intermediate: bool,
+    pub tagged_pdf: bool,
 }
 
 impl Default for ConversionOptions {
@@ -87,6 +88,7 @@ impl Default for ConversionOptions {
             fetch_packages: false,
             package_cache: None,
             keep_intermediate: false,
+            tagged_pdf: false,
         }
     }
 }
@@ -209,7 +211,14 @@ impl NativeTexConverter {
         output: Option<&Path>,
     ) -> Result<Vec<u8>, LatexError> {
         let elements = self.parse_content(tex, base_dir);
-        let bytes = render_elements_in_dir(elements.clone(), self.options.format, base_dir)?;
+        let language = output::common::detect_babel_language(tex);
+        let bytes = render_elements_in_dir(
+            elements.clone(),
+            self.options.format,
+            base_dir,
+            language.as_deref(),
+            self.options.tagged_pdf,
+        )?;
 
         if self.options.keep_intermediate
             && let Some(out) = output

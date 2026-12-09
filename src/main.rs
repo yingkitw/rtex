@@ -59,6 +59,12 @@ struct Cli {
 
     #[arg(
         long,
+        help = "Generate a tagged PDF (PDF/UA accessibility structure, /Lang, document title)"
+    )]
+    tagged_pdf: bool,
+
+    #[arg(
+        long,
         value_name = "SHELL",
         help = "Generate shell completion script (bash, zsh, fish, elvish, powershell)"
     )]
@@ -86,6 +92,7 @@ fn build_options(cli: &Cli, format: OutputFormat) -> ConversionOptions {
         fetch_packages: cli.fetch_packages,
         package_cache: cli.package_cache.clone(),
         keep_intermediate: cli.keep_intermediate,
+        tagged_pdf: cli.tagged_pdf,
     }
 }
 
@@ -163,6 +170,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let keep_intermediate = cli.keep_intermediate;
         let fetch_packages = cli.fetch_packages;
         let package_cache = cli.package_cache.clone();
+        let tagged_pdf = cli.tagged_pdf;
         let formats_for_loop = formats.clone();
         let stem = input_path
             .file_stem()
@@ -182,6 +190,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                         fetch_packages,
                         package_cache: package_cache.clone(),
                         keep_intermediate,
+                        tagged_pdf,
                     };
                     let mut converter = StreamingConverter::with_reporter(ConsoleReporter)
                         .with_options(options)

@@ -234,20 +234,15 @@ pub fn render_pdfrs_element_bytes(
     elements: &[Element],
     options: PdfRenderOptions,
 ) -> Result<Vec<u8>, LatexError> {
-    let profile = OptimizationProfile::Archive;
-    let profile = if let Some(accessibility) = options.accessibility {
-        let mut settings = profile.settings();
-        settings.tagged_pdf = accessibility.tagged_pdf;
-        OptimizationProfile::Custom(settings)
-    } else {
-        profile
-    };
-    let mut generator = OptimizedPdfGenerator::new(profile)
+    let mut generator = OptimizedPdfGenerator::new(OptimizationProfile::Archive)
         .with_layout(options.layout)
         .with_font(&options.font)
         .with_font_size(options.base_font_size);
     if let Some(base) = options.image_base_dir {
         generator = generator.with_image_base_dir(base);
+    }
+    if let Some(accessibility) = options.accessibility {
+        generator = generator.with_accessibility(accessibility);
     }
     generator
         .generate_bytes(elements)
@@ -930,6 +925,41 @@ mod tests {
             mapped.first(),
             Some(Element::Heading { level: 1, text }) if text == "Intro"
         ));
+    }
+
+    #[test]
+    fn tagged_pdf_options_emit_lang_and_markinfo() {
+        let elements = vec![TexElement::Text("Tagged test".to_string())];
+        let options = PdfRenderOptions {
+            accessibility: Some(
+                AccessibilityOptions::new()
+                    .with_tagged_pdf(true)
+                    .with_language("fr".to_string())
+                    .with_title("Tagged Doc".to_string()),
+            ),
+            ..Default::default()
+        };
+        let bytes = render_pdf_bytes(&elements, options).expect("tagged render must succeed");
+        let content = String::from_utf8_lossy(&bytes);
+        assert!(
+            content.contains("/Lang (fr)"),
+            "language must reach the catalog"
+        );
+        assert!(content.contains("/MarkInfo"), "tagged PDF must be marked");
+        assert!(content.contains("/StructTreeRoot"));
+        assert!(content.contains("/Title"));
+    }
+
+    #[test]
+    fn untagged_pdf_options_omit_lang() {
+        let elements = vec![TexElement::Text("Plain test".to_string())];
+        let bytes = render_pdf_bytes(&elements, PdfRenderOptions::default())
+            .expect("plain render must succeed");
+        let content = String::from_utf8_lossy(&bytes);
+        assert!(
+            !content.contains("/Lang"),
+            "untagged output must not carry /Lang"
+        );
     }
 
     #[test]

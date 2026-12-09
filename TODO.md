@@ -60,6 +60,8 @@ All foundational phases are done. Key milestones:
 - **`\left...\right` delimiter scaling (2026-09-13)** — new `MathPiece::Group` with depth-counted matching, nesting, invisible `.` delims, `\{ \} \langle \rangle \lvert \rvert` tokens; delimiters render scaled to the grouped content height via the extracted recursive `draw_math_pieces` renderer. Previously `\left`/`\right` were silently stripped (normal-size parens around tall fractions). 7 new tests
 - **Math scripts piece (2026-09-13)** — `x^{i+j}` / `a_1` / `a_n^m` in display math render as true superscripts/subscripts at 0.62x size with vertical offsets; operator limits (`\sum_i^n`) unaffected; complex inline scripts documented as an accepted limitation
 - **Document constructs (2026-09-13)** — `\newacronym`/`\newglossaryentry` + `\gls`/`\glspl`/`\Gls`/`\GLS`/`\acrshort`/`\acrlong`/`\acrfull` render real terms; `longtable` parses as a Table (was silently dropped); `eqnarray`/`split`/`aligned`/`alignat`/`flalign`/`gathered` end at their own markers (the eqnarray/`\end{align}` end-marker bug); `Table::parse` splits single-line `\\` rows; `\texorpdfstring` keeps the TeX form in titles; `\todo` consumed; `\footref` → Ref. 9 new regression tests
+- **Document language via babel (2026-12-09)** — `\usepackage[<lang>]{babel}` in the preamble sets the document language (first recognized Babel name → BCP-47, ~35 names; unknown options like `T1`/`utf8` are ignored). Threaded through `render_elements_in_dir` into HTML `<html lang>`, EPUB `<dc:language>` + chapter XHTML `lang`, DOCX `word/styles.xml` docDefaults `<w:lang>` (new package part with content-type + relationship), and PDF `/Lang` (with `--tagged-pdf`, via the pdfrs `with_accessibility` API). 20 new tests
+- **Tagged PDF (2026-12-09)** — `--tagged-pdf` CLI flag + `ConversionOptions.tagged_pdf` produce PDF/UA output: `/MarkInfo << /Marked true >>`, `/StructTreeRoot`, `/Lang` (babel language), `/Title`. Enabled by the new pdfrs `OptimizedPdfGenerator::with_accessibility()` API (pdfrs is a path dependency until 0.2.x is published — see Cargo.toml flip note). Untagged output is unchanged
 
 ## Pending
 
@@ -68,11 +70,11 @@ All foundational phases are done. Key milestones:
 - [ ] Add support for other LaTeX engines (xelatex, lualatex)
 - [ ] Advanced color management (ICC profiles)
 - [ ] PDF/A compliance
-- [ ] Accessibility features (tagged PDF)
-- [ ] Internationalization (i18n)
+- [x] Accessibility features (tagged PDF) — shipped 2026-12-09 via `--tagged-pdf` (PDF/UA structure tree, `/MarkInfo`, `/Lang` from babel language, `/Title`); requires the pdfrs `with_accessibility` API (path dependency until pdfrs 0.2.x is published). Remaining: PDF/A, ICC profiles
+- [ ] Internationalization (i18n) — language *metadata* via babel shipped 2026-12-09 (HTML/EPUB/DOCX/PDF `/Lang` with `--tagged-pdf`); remaining: per-language hyphenation (blocked — see next item)
 - [ ] Web interface
 - [ ] GUI application
-- [ ] More hyphenation languages (de, fr, es patterns from hyph-utf8) selected via `\babel`/`\usepackage[lang]{babel}`
+- [ ] Restore hyphenation, then add languages (de, fr, es patterns from hyph-utf8) selected via `\usepackage[lang]{babel}` — **BLOCKED (verified 2026-12-09)**: no hyphenation engine exists anywhere (the vendored Liang implementation was lost when pdfrs moved to crates.io; published pdfrs has none). Restoration requires either upstream pdfrs work (break-opportunity hook in paragraph rendering) or an rtex-side line breaker. The algorithm spec survives in MEMORY.md → Hyphenation (Liang Patterns).
 
 ### Known Technical Debt
 
@@ -126,7 +128,7 @@ All foundational phases are done. Key milestones:
 ## Metrics & Goals
 
 ### Current Status
-- Tests: 804 passing (see `cargo test`; 3 ignored — 2 golden-file generators in `round_trip_test.rs`, 1 example doctest in `src/utils.rs`)
+- Tests: 824 passing (see `cargo test`; 3 ignored — 2 golden-file generators in `round_trip_test.rs`, 1 example doctest in `src/utils.rs`)
 - PDF: pdfrs crate; `/Producer` stamps `rtex/pdfrs`
 - Math: 618 Unicode symbols + pdfrs display layout for `\frac` / `\sqrt` (vinculum) / `pmatrix`/`bmatrix`/`vmatrix` grid
 - LaTeX commands: 450+
@@ -136,7 +138,7 @@ All foundational phases are done. Key milestones:
 - Clippy: 0 warnings (`--all-targets -D warnings`, verified locally before ship); `cargo fmt --check` clean; MSRV 1.90 declared via `rust-version`
 
 ### Target Goals
-- Tests: 804 ✓ (target was 600+)
+- Tests: 824 ✓ (target was 600+)
 - Math symbols: 618 ✓ (target was 600+)
 - LaTeX commands: 450+ ✓ (target was 400+)
 - File size: <100 KB for ASCII-only; <500 KB for Unicode/math

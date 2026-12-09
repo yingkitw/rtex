@@ -26,6 +26,92 @@ pub fn extract_metadata(elements: &[TexElement]) -> DocumentMeta {
     meta
 }
 
+/// Map common Babel language names to BCP-47 tags.
+fn babel_language_tag(name: &str) -> Option<&'static str> {
+    let normalized = name.trim().to_ascii_lowercase();
+    Some(match normalized.as_str() {
+        "english" | "ukenglish" | "british" | "canadian" | "australian" | "newzealand" => "en",
+        "american" | "usenglish" => "en-US",
+        "french" | "francais" | "acadian" | "canadien" => "fr",
+        "german" | "ngerman" | "austrian" | "swissgerman" => "de",
+        "spanish" | "spanish-mexico" => "es",
+        "italian" => "it",
+        "dutch" => "nl",
+        "portuguese" | "portuges" => "pt",
+        "brazil" | "brazilian" => "pt-BR",
+        "russian" => "ru",
+        "ukrainian" => "uk",
+        "polish" => "pl",
+        "czech" => "cs",
+        "slovak" => "sk",
+        "slovene" | "slovenian" => "sl",
+        "croatian" => "hr",
+        "serbian" | "serbianc" => "sr",
+        "bulgarian" => "bg",
+        "danish" => "da",
+        "swedish" => "sv",
+        "norsk" | "norwegian" => "nb",
+        "nynorsk" => "nn",
+        "finnish" => "fi",
+        "hungarian" | "magyar" => "hu",
+        "romanian" => "ro",
+        "greek" => "el",
+        "turkish" => "tr",
+        "japanese" => "ja",
+        "chinese" | "pinyin" => "zh",
+        "korean" => "ko",
+        "arabic" | "arabic-algol" => "ar",
+        "hebrew" => "he",
+        "thai" => "th",
+        "vietnamese" => "vi",
+        "indonesian" | "bahasa" | "bahasai" => "id",
+        "welsh" => "cy",
+        "irish" | "irishgaelic" => "ga",
+        _ => return None,
+    })
+}
+
+/// Detect the document language from `\usepackage[<lang>]{babel}` in the preamble.
+///
+/// Returns the first recognized Babel language option mapped to a BCP-47 tag.
+/// `\usepackage{babel}` without options, unrecognized options (e.g. `utf8`),
+/// and other packages return `None`.
+pub fn detect_babel_language(tex: &str) -> Option<String> {
+    let preamble = tex.split("\\begin{document}").next().unwrap_or(tex);
+    let mut search_from = 0usize;
+    while let Some(rel) = preamble[search_from..].find("\\usepackage") {
+        let start = search_from + rel;
+        let after = preamble[start + "\\usepackage".len()..].trim_start();
+        let (options, rest) = match after.strip_prefix('[') {
+            Some(stripped) => match stripped.find(']') {
+                Some(end) => (Some(&stripped[..end]), &stripped[end + 1..]),
+                None => (None, stripped),
+            },
+            None => (None, after),
+        };
+        let packages = match rest.trim_start().strip_prefix('{') {
+            Some(stripped) => match stripped.find('}') {
+                Some(end) => &stripped[..end],
+                None => stripped,
+            },
+            None => "",
+        };
+        if packages
+            .split(',')
+            .any(|p| p.trim().eq_ignore_ascii_case("babel"))
+            && let Some(opts) = options
+        {
+            for opt in opts.split(',') {
+                if let Some(tag) = babel_language_tag(opt) {
+                    return Some(tag.to_string());
+                }
+            }
+        }
+        search_from = start + "\\usepackage".len();
+    }
+    None
+}
+
 pub fn escape_html(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for ch in text.chars() {
@@ -624,6 +710,75 @@ mod tests {
     #[test]
     fn test_escape_xml_same_as_html() {
         assert_eq!(escape_xml("a & b"), "a &amp; b");
+    }
+
+    #[test]
+    fn test_detect_babel_language_basic() {
+        let tex = r#"\documentclass{article}
+\usepackage[french]{babel}
+\begin{document}
+Bonjour.
+\end{document}
+"#;
+        assert_eq!(detect_babel_language(tex), Some("fr".to_string()));
+    }
+
+    #[test]
+    fn test_detect_babel_language_ignores_other_packages() {
+        let tex = r#"\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,graphicx}
+\begin{document}
+Hi.
+\end{document}
+"#;
+        assert_eq!(detect_babel_language(tex), None);
+    }
+
+    #[test]
+    fn test_detect_babel_language_babel_without_options() {
+        let tex = r#"\usepackage{babel}
+\begin{document}
+Hi.
+\end{document}
+"#;
+        assert_eq!(detect_babel_language(tex), None);
+    }
+
+    #[test]
+    fn test_detect_babel_language_first_recognized_option_wins() {
+        let tex = r#"\usepackage[T1,ngerman]{babel}
+\begin{document}
+Hi.
+\end{document}
+"#;
+        assert_eq!(detect_babel_language(tex), Some("de".to_string()));
+    }
+
+    #[test]
+    fn test_detect_babel_language_unrecognized_option_is_none() {
+        let tex = r#"\usepackage[T1]{babel}
+\begin{document}
+Hi.
+\end{document}
+"#;
+        assert_eq!(detect_babel_language(tex), None);
+    }
+
+    #[test]
+    fn test_detect_babel_language_ignores_body() {
+        let tex = r#"\documentclass{article}
+\begin{document}
+\usepackage[french]{babel}
+\end{document}
+"#;
+        assert_eq!(detect_babel_language(tex), None);
+    }
+
+    #[test]
+    fn test_detect_babel_language_multiline_options() {
+        let tex = "\\documentclass{article}\n\\usepackage\n  [french]\n  {babel}\n\\begin{document}\nHi.\n\\end{document}\n";
+        assert_eq!(detect_babel_language(tex), Some("fr".to_string()));
     }
 
     #[test]

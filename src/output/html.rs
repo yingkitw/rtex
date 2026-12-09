@@ -5,14 +5,19 @@ use crate::parser::TexElement;
 
 use super::common::{extract_metadata, render_elements_html};
 
-pub fn render(elements: &[TexElement]) -> Result<Vec<u8>, LatexError> {
+pub fn render(elements: &[TexElement], language: Option<&str>) -> Result<Vec<u8>, LatexError> {
     let meta = extract_metadata(elements);
     let title = meta.title.as_deref().unwrap_or("Document");
+    let lang = language.unwrap_or("en");
     let mut body = String::new();
     render_elements_html(elements, &mut body);
 
     let mut html = String::new();
-    html.push_str("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n");
+    html.push_str("<!DOCTYPE html>\n");
+    html.push_str(&format!(
+        "<html lang=\"{}\">\n<head>\n",
+        super::common::escape_html(lang)
+    ));
     html.push_str("  <meta charset=\"utf-8\" />\n");
     html.push_str(&format!(
         "  <title>{}</title>\n",

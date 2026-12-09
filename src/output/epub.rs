@@ -11,13 +11,14 @@ use crate::parser::TexElement;
 use super::common::{escape_html, extract_metadata};
 use super::html;
 
-pub fn render(elements: &[TexElement]) -> Result<Vec<u8>, LatexError> {
+pub fn render(elements: &[TexElement], language: Option<&str>) -> Result<Vec<u8>, LatexError> {
     let meta = extract_metadata(elements);
     let title = meta.title.as_deref().unwrap_or("Document");
-    let xhtml = html::render(elements)?;
+    let lang = language.unwrap_or("en");
+    let xhtml = html::render(elements, language)?;
     let xhtml_str = String::from_utf8_lossy(&xhtml);
 
-    let opf = build_opf(title, &meta.author, &meta.date);
+    let opf = build_opf(title, &meta.author, &meta.date, lang);
     let nav = build_nav(title);
 
     let buffer = Vec::new();
@@ -64,7 +65,12 @@ fn epub_error(message: String) -> LatexError {
     }
 }
 
-fn build_opf(title: &str, author: &Option<String>, date: &Option<String>) -> String {
+fn build_opf(
+    title: &str,
+    author: &Option<String>,
+    date: &Option<String>,
+    language: &str,
+) -> String {
     let creator = author
         .as_deref()
         .map(escape_html)
@@ -77,7 +83,7 @@ fn build_opf(title: &str, author: &Option<String>, date: &Option<String>) -> Str
     <dc:identifier id="uid">urn:uuid:rtex-doc</dc:identifier>
     <dc:title>{title}</dc:title>
     <dc:creator>{creator}</dc:creator>
-    <dc:language>en</dc:language>
+    <dc:language>{language}</dc:language>
     <meta property="dcterms:modified">{modified}T00:00:00Z</meta>
   </metadata>
   <manifest>
@@ -90,6 +96,7 @@ fn build_opf(title: &str, author: &Option<String>, date: &Option<String>) -> Str
 </package>"#,
         title = escape_html(title),
         creator = creator,
+        language = escape_html(language),
         modified = escape_html(modified),
     )
 }

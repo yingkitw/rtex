@@ -158,6 +158,7 @@ impl<R: ProgressReporter> StreamingConverter<R> {
         }
 
         // Stage 2: parse (30–60%)
+        let language = crate::output::common::detect_babel_language(&content);
         self.reporter.stage_started("parsing", 30.0);
         let mut parser = crate::parser::TexParser::new(content);
         if let Some(parent) = input.parent() {
@@ -179,8 +180,13 @@ impl<R: ProgressReporter> StreamingConverter<R> {
         self.reporter.stage_started(build_stage, 60.0);
         match self.options.format {
             OutputFormat::Pdf | OutputFormat::Html | OutputFormat::Docx | OutputFormat::Epub => {
-                let bytes =
-                    render_elements_in_dir(elements.clone(), self.options.format, input.parent())?;
+                let bytes = render_elements_in_dir(
+                    elements.clone(),
+                    self.options.format,
+                    input.parent(),
+                    language.as_deref(),
+                    self.options.tagged_pdf,
+                )?;
                 fs::write(output, bytes).map_err(|source| crate::error::LatexError::IoError {
                     path: output.to_path_buf(),
                     source,
