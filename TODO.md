@@ -74,7 +74,7 @@ All foundational phases are done. Key milestones:
 - [ ] Internationalization (i18n) — language *metadata* via babel shipped 2026-12-09 (HTML/EPUB/DOCX/PDF `/Lang` with `--tagged-pdf`); remaining: per-language hyphenation (blocked — see next item)
 - [ ] Web interface
 - [ ] GUI application
-- [ ] Restore hyphenation, then add languages (de, fr, es patterns from hyph-utf8) selected via `\usepackage[lang]{babel}` — **BLOCKED (verified 2026-12-09)**: no hyphenation engine exists anywhere (the vendored Liang implementation was lost when pdfrs moved to crates.io; published pdfrs has none). Restoration requires either upstream pdfrs work (break-opportunity hook in paragraph rendering) or an rtex-side line breaker. The algorithm spec survives in MEMORY.md → Hyphenation (Liang Patterns).
+- [x] Hyphenation with per-language patterns (2026-12-11) — pdfrs `hyphenate.rs` (Liang) with en/de/fr/es pattern sets selected via `HyphenationLang::from_bcp47` from the babel language; wired through `PdfRenderOptions.hyphenation` (English/no-babel default `En`; other supported languages hyphenate with their own patterns; unknown languages off). Verified end-to-end (`modifica-`, `Bundesverfas-`, `standar-` line breaks). Remaining: Knuth–Plass line breaking (the greedy wrapper hyphenates only when the leftover space fits a head fragment — uniform-width text can pack lines too tight to hyphenate)
 
 ### Known Technical Debt
 
@@ -126,6 +126,19 @@ All foundational phases are done. Key milestones:
 - **Spot colors** — custom pigment definitions for offset printing (Typst 0.15)
 
 ## Metrics & Goals
+
+### Codebase Scorecard (2026-12-11, after the language/tagged-PDF/hyphenation batch; fidelity re-scored same day)
+
+| Dimension | Score | Evidence |
+|---|---|---|
+| Correctness & coverage | 4/5 | 827 passed + 3 ignored (intentional golden-file generators + doctest), 0 failures across rtex + pdfrs gates; known limitations documented (complex inline scripts, greedy line breaking) |
+| Output fidelity | 4/5 | Hyphenation now TeX-like (en/de/fr/es); paragraphs justified with TeX glue semantics (stretch w/2, shrink w/3, ragged last line — restored 2026-12-11). Remaining: greedy first-fit instead of Knuth–Plass, no widow/orphan control |
+| Maintainability | 4/5 | clippy 0 warnings in both crates; `parse_next` phase dispatch; dead code purged; CRAP/coverage % not measured |
+| Docs alignment | 4/5 | SPEC/TODO/MEMORY/README current (README refreshed 2026-12-11: 827 counts, `--tagged-pdf`, babel language, hyphenation) |
+| Wiring & ergonomics | 4/5 | All new features wired through CLI + lib + streaming + completions; `PdfRenderOptions` public fields documented |
+| Footprint | 4/5 | 13 runtime deps, all justified; lsp/wasm feature-gated; pdfrs path-dep with documented publish flip |
+
+**Total: 24/30** (was 22/30 at first scoring). Weakest remaining: several dimensions at 4 — next fidelity step is Knuth–Plass line breaking (pdfrs-side).
 
 ### Current Status
 - Tests: 824 passing (see `cargo test`; 3 ignored — 2 golden-file generators in `round_trip_test.rs`, 1 example doctest in `src/utils.rs`)

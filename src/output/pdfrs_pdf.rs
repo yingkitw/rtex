@@ -192,6 +192,11 @@ pub struct PdfRenderOptions {
     pub base_font_size: f32,
     pub image_base_dir: Option<PathBuf>,
     pub accessibility: Option<AccessibilityOptions>,
+    /// Hyphenation pattern language at line breaks (Liang patterns).
+    /// TeX hyphenates English by default, so this defaults to `Some(En)`;
+    /// the render path maps the babel language to the available pattern
+    /// sets (`None` = hyphenation off).
+    pub hyphenation: Option<pdfrs::hyphenate::HyphenationLang>,
 }
 
 impl Default for PdfRenderOptions {
@@ -202,6 +207,7 @@ impl Default for PdfRenderOptions {
             base_font_size: 11.0,
             image_base_dir: None,
             accessibility: None,
+            hyphenation: Some(pdfrs::hyphenate::HyphenationLang::En),
         }
     }
 }
@@ -237,7 +243,8 @@ pub fn render_pdfrs_element_bytes(
     let mut generator = OptimizedPdfGenerator::new(OptimizationProfile::Archive)
         .with_layout(options.layout)
         .with_font(&options.font)
-        .with_font_size(options.base_font_size);
+        .with_font_size(options.base_font_size)
+        .with_hyphenation(options.hyphenation);
     if let Some(base) = options.image_base_dir {
         generator = generator.with_image_base_dir(base);
     }

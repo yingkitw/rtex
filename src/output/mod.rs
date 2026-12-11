@@ -99,6 +99,13 @@ fn render_pdf(
 ) -> Result<Vec<u8>, LatexError> {
     let mut options = PdfRenderOptions {
         image_base_dir: image_base.map(std::path::Path::to_path_buf),
+        // Map the babel language to an available pattern set: English (the
+        // no-babel default) plus de/fr/es hyphenate; other languages get no
+        // hyphenation (wrong patterns are worse than none).
+        hyphenation: match language {
+            None => Some(pdfrs::hyphenate::HyphenationLang::En),
+            Some(l) => pdfrs::hyphenate::HyphenationLang::from_bcp47(l),
+        },
         ..Default::default()
     };
     if language.is_some() || tagged_pdf {

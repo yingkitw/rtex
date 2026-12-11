@@ -78,6 +78,20 @@ rtex is a **native** TeX-to-document converter written in Rust. It parses a prac
 
 `--tagged-pdf` generates a tagged PDF (PDF/UA accessibility structure): `/MarkInfo << /Marked true >>`, a `/StructTreeRoot` structure tree, `/Lang` from the babel document language, and `/Title` from `\title{...}` in the Info dictionary. Without the flag, output is untagged and carries no `/Lang`.
 
+## Hyphenation
+
+Text is hyphenated at line breaks with TeX pattern sets (Liang's algorithm, per-language `\lefthyphenmin`/`\righthyphenmin`): a word that does not fit on the current line is broken at the largest pattern-based hyphenation point that fits, and `-` is drawn at the line end. Mono/code runs and non-alphabetic words are never hyphenated.
+
+Pattern languages (selected from the babel document language):
+
+- English (ushyphmax, no-babel default, `en`/`en-US`) — `\lefthyphenmin` 2 / `\righthyphenmin` 3
+- German (`de`, hyph-utf8 de-1996 reformed orthography) — 2 / 2
+- French (`fr`) — 2 / 2
+- Spanish (`es`) — 2 / 2
+- Any other babel language → hyphenation off (no patterns; wrong hyphenation is worse than none)
+
+Library API: `PdfRenderOptions.hyphenation: Option<pdfrs::hyphenate::HyphenationLang>` (default `Some(En)`).
+
 ## Document Language
 
 `\usepackage[<lang>]{babel}` in the preamble sets the document language. The first recognized Babel language option is mapped to a BCP-47 tag (~35 common names: `french`→`fr`, `ngerman`→`de`, `american`→`en-US`, `brazil`→`pt-BR`, ...). Unrecognized options (`T1`, `utf8`) and option-less `\usepackage{babel}` are ignored — the language defaults to `en`.

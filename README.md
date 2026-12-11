@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](Cargo.toml)
 [![Rust](https://img.shields.io/badge/rust-1.90%2B-orange.svg)](https://www.rust-lang.org)
 [![Edition](https://img.shields.io/badge/edition-2024-blue.svg)](https://doc.rust-lang.org/edition-guide/)
-[![Tests](https://img.shields.io/badge/tests-804%2B-brightgreen.svg)](TODO.md)
+[![Tests](https://img.shields.io/badge/tests-827%2B-brightgreen.svg)](TODO.md)
 [![LaTeX commands](https://img.shields.io/badge/LaTeX%20commands-450%2B-informational.svg)](TODO.md)
 [![Math symbols](https://img.shields.io/badge/math%20symbols-618%2B-informational.svg)](TODO.md)
 [![Outputs](https://img.shields.io/badge/outputs-PDF%20%7C%20HTML%20%7C%20DOCX%20%7C%20EPUB-purple.svg)](#usage)
@@ -48,6 +48,9 @@ See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for the full honesty 
 
 - **Multiple output formats** — PDF (default), HTML, DOCX, EPUB from the same parsed AST
 - **Language Server (LSP)** — diagnostics, completions, outline, and hover for `.tex` editors (`rtex-lsp` binary)
+- **Document language** — `\usepackage[lang]{babel}` sets `<html lang>`, EPUB `dc:language`, DOCX spell-check language, and PDF `/Lang`
+- **Tagged PDF** — `--tagged-pdf` produces PDF/UA structure (`/StructTreeRoot`, `/MarkInfo`, `/Lang`, `/Title`)
+- **Hyphenation** — TeX pattern sets (Liang) for English, German, French, and Spanish break long words at the line end
 - **On-demand package fetching** — download missing `.sty`/`.cls` files from CTAN mirrors
 - Pure Rust implementation with built-in TeX parser
 - Simple CLI interface
@@ -269,7 +272,7 @@ cargo test
 ```
 
 The test suite includes:
-- 804 passing tests (594 lib unit + 209 integration + 1 doc test) and 3 ignored (2 golden-file generators in `round_trip_test.rs`, 1 example doctest)
+- 827 passing tests (608 lib unit + 218 integration + 1 doc test) and 3 ignored (2 golden-file generators in `round_trip_test.rs`, 1 example doctest)
 - PDF generation verification
 - File size validation
 - PDF header verification

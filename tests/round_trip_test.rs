@@ -1717,3 +1717,64 @@ Hello.
         "default output must not carry /Lang"
     );
 }
+
+#[test]
+fn test_english_hyphenation_breaks_long_words() {
+    // Mixed word lengths: uniform-length words can pack lines to ~99% under the
+    // 0.5em/char width estimate, leaving no room for any hyphenation point.
+    let latex = r#"\documentclass{article}
+\begin{document}
+Internationalization documentation implementation characterization
+representation synchronization standardization identification
+classification justification modification intensification
+codification personification ratification specification
+\end{document}"#;
+    let bytes = rtex::convert_tex_string(latex, rtex::OutputFormat::Pdf)
+        .expect("hyphenation document must convert");
+    let extracted =
+        pdfrs::pdf_to_md::pdf_to_markdown_bytes(&bytes).expect("extraction must succeed");
+    assert!(
+        extracted.contains("-\n"),
+        "English hyphenation must break long words at pattern points: {extracted}"
+    );
+}
+
+#[test]
+fn test_french_babel_hyphenates_with_french_patterns() {
+    let latex = r#"\documentclass{article}
+\usepackage[french]{babel}
+\begin{document}
+Internationalisation constitutionnelle dactylographie administration
+representation synchronization standardization identification
+classification justification modification intensification
+codification personification ratification specification
+\end{document}"#;
+    let bytes = rtex::convert_tex_string(latex, rtex::OutputFormat::Pdf)
+        .expect("french document must convert");
+    let extracted =
+        pdfrs::pdf_to_md::pdf_to_markdown_bytes(&bytes).expect("extraction must succeed");
+    assert!(
+        extracted.contains("-\n"),
+        "French babel must hyphenate with French patterns: {extracted}"
+    );
+}
+
+#[test]
+fn test_unknown_language_disables_hyphenation() {
+    let latex = r#"\documentclass{article}
+\usepackage[italian]{babel}
+\begin{document}
+Internationalization documentation implementation characterization
+representation synchronization standardization identification
+classification justification modification intensification
+codification personification ratification specification
+\end{document}"#;
+    let bytes = rtex::convert_tex_string(latex, rtex::OutputFormat::Pdf)
+        .expect("italian document must convert");
+    let extracted =
+        pdfrs::pdf_to_md::pdf_to_markdown_bytes(&bytes).expect("extraction must succeed");
+    assert!(
+        !extracted.contains("-\n"),
+        "languages without patterns must not hyphenate: {extracted}"
+    );
+}
