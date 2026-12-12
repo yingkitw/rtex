@@ -36,7 +36,7 @@ zip = { version = "7.2.0", default-features = false, features = ["deflate"] }
 ureq = { version = "3.3.0", default-features = false, features = ["rustls"] }
 # `path` is used for local dev; `cargo publish` strips it and resolves `version` from crates.io.
 # Requires pdfrs 0.2.3 published first (0.2.2 predates with_accessibility / hyphenation / typeset).
-pdfrs = { version = "0.2", path = "../pdfrs" }
+pdfrs = "0.2"
 lsp-server = { version = "0.7", optional = true }
 lsp-types = { version = "0.97", optional = true }
 
