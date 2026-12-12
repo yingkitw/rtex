@@ -51,6 +51,7 @@ See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for the full honesty 
 - **Document language** — `\usepackage[lang]{babel}` sets `<html lang>`, EPUB `dc:language`, DOCX spell-check language, and PDF `/Lang`
 - **Tagged PDF** — `--tagged-pdf` produces PDF/UA structure (`/StructTreeRoot`, `/MarkInfo`, `/Lang`, `/Title`)
 - **Hyphenation** — TeX pattern sets (Liang) for English, German, French, and Spanish break long words at the line end
+- **TeX paragraph model** — Knuth–Plass total-fit line breaking, justified paragraphs (interword glue stretch/shrink, ragged last line), `\parindent` first-line indents (suppressed after headings), `\noindent` flush-left paragraphs, and widow/club control
 - **On-demand package fetching** — download missing `.sty`/`.cls` files from CTAN mirrors
 - Pure Rust implementation with built-in TeX parser
 - Simple CLI interface

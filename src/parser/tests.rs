@@ -2311,6 +2311,34 @@ Hello
 }
 
 #[test]
+fn parser_consumes_register_assignments() {
+    // Regression: `\tolerance=200` in the body used to leak "=200" into the
+    // rendered text — the skip-command handler consumed the command name but
+    // not its assignment value.
+    let content = r#"\documentclass{article}
+\begin{document}
+First paragraph.
+\tolerance=200 \parskip=5pt \hyphenpenalty=50
+Second paragraph.
+\end{document}"#;
+    let mut parser = TexParser::new(content.to_string());
+    let elements = parser.parse();
+    let all_text: String = elements
+        .iter()
+        .filter_map(|e| match e {
+            TexElement::Text(t) => Some(t.as_str()),
+            _ => None,
+        })
+        .collect();
+    for leaked in ["=200", "=5pt", "=50", "200", "5pt", "tolerance", "parskip"] {
+        assert!(
+            !all_text.contains(leaked),
+            "register assignment leaked {leaked:?} into text: {all_text:?}"
+        );
+    }
+}
+
+#[test]
 fn parser_converts_text_ligatures() {
     // Regression: LaTeX text-mode ligatures (---, --, ``, '') were passed
     // through as literal characters instead of their Unicode equivalents.

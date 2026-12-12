@@ -159,6 +159,7 @@ impl<R: ProgressReporter> StreamingConverter<R> {
 
         // Stage 2: parse (30–60%)
         let language = crate::output::common::detect_babel_language(&content);
+        let tolerance = crate::output::common::detect_tolerance(&content);
         self.reporter.stage_started("parsing", 30.0);
         let mut parser = crate::parser::TexParser::new(content);
         if let Some(parent) = input.parent() {
@@ -186,6 +187,7 @@ impl<R: ProgressReporter> StreamingConverter<R> {
                     input.parent(),
                     language.as_deref(),
                     self.options.tagged_pdf,
+                    tolerance,
                 )?;
                 fs::write(output, bytes).map_err(|source| crate::error::LatexError::IoError {
                     path: output.to_path_buf(),

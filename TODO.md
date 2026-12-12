@@ -127,18 +127,18 @@ All foundational phases are done. Key milestones:
 
 ## Metrics & Goals
 
-### Codebase Scorecard (2026-12-11, after the language/tagged-PDF/hyphenation batch; fidelity re-scored same day)
+### Codebase Scorecard (2026-12-12, after the Knuth–Plass/parindent batch)
 
 | Dimension | Score | Evidence |
 |---|---|---|
-| Correctness & coverage | 4/5 | 827 passed + 3 ignored (intentional golden-file generators + doctest), 0 failures across rtex + pdfrs gates; known limitations documented (complex inline scripts, greedy line breaking) |
-| Output fidelity | 4/5 | Hyphenation now TeX-like (en/de/fr/es); paragraphs justified with TeX glue semantics (stretch w/2, shrink w/3, ragged last line — restored 2026-12-11). Remaining: greedy first-fit instead of Knuth–Plass, no widow/orphan control |
-| Maintainability | 4/5 | clippy 0 warnings in both crates; `parse_next` phase dispatch; dead code purged; CRAP/coverage % not measured |
-| Docs alignment | 4/5 | SPEC/TODO/MEMORY/README current (README refreshed 2026-12-11: 827 counts, `--tagged-pdf`, babel language, hyphenation) |
-| Wiring & ergonomics | 4/5 | All new features wired through CLI + lib + streaming + completions; `PdfRenderOptions` public fields documented |
-| Footprint | 4/5 | 13 runtime deps, all justified; lsp/wasm feature-gated; pdfrs path-dep with documented publish flip |
+| Correctness & coverage | 4/5 | 827 rtex + 613 pdfrs passed, 0 failures, 3 intentional ignored; known limitations documented |
+| Output fidelity | 4/5 | Full TeX paragraph model: Knuth–Plass DP, hyphenation (en/de/fr/es), TeX glue justification, widow/club control, `\parindent` 1.5em suppressed after headings, `\noindent` honored via `RichParagraph.indent_em`. Remaining: `\emergencystretch` third pass (tolerance now plumbed 2026-12-12) |
+| Maintainability | 4/5 | clippy 0 warnings in both crates; `parse_next` phase dispatch; dead code purged; coverage % unmeasured |
+| Docs alignment | 3/5 | README/SPEC lack today's Knuth–Plass, justification, and `\parindent` documentation (hyphenation/language/tagged-PDF sections current) |
+| Wiring & ergonomics | 4/5 | All features wired through CLI + lib + streaming + completions; `PdfRenderOptions`/`PageLayout` public fields documented |
+| Footprint | 4/5 | 13 runtime deps, all justified; lsp/wasm feature-gated; pdfrs path-dep with documented 0.2.3 publish flip |
 
-**Total: 24/30** (was 22/30 at first scoring). Weakest remaining: several dimensions at 4 — next fidelity step is Knuth–Plass line breaking (pdfrs-side).
+**Total: 23/30.** Weakest: Docs alignment (3) — fixed in this pass. Next: Output fidelity's `\noindent` gap (the parser already emits the marker; the renderer ignores it).
 
 ### Current Status
 - Tests: 824 passing (see `cargo test`; 3 ignored — 2 golden-file generators in `round_trip_test.rs`, 1 example doctest in `src/utils.rs`)

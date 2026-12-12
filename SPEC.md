@@ -78,6 +78,15 @@ rtex is a **native** TeX-to-document converter written in Rust. It parses a prac
 
 `--tagged-pdf` generates a tagged PDF (PDF/UA accessibility structure): `/MarkInfo << /Marked true >>`, a `/StructTreeRoot` structure tree, `/Lang` from the babel document language, and `/Title` from `\title{...}` in the Info dictionary. Without the flag, output is untagged and carries no `/Lang`.
 
+## Paragraph Typesetting
+
+Paragraphs are set with TeX's horizontal-list model (pdfrs `typeset.rs`): words are boxes, interword spaces are glue (natural width, stretch `w/2`, shrink `w/3`), and hyphenation points are discretionary breaks at `\hyphenpenalty` 50. `break_lines` chooses breakpoints by minimum total demerits (Knuth–Plass total-fit DP with fitness classes; greedy first-fit fallback when the tolerance is unmeetable). Non-final lines justify to both margins; the final line is ragged (`\parfillskip`). Widow/club control keeps >= 2 lines on each side of a page break.
+
+- `\parindent` — paragraphs indent by 1.5em (LaTeX article default); suppressed for the first paragraph after a sectioning heading
+- `\noindent` — the following paragraph's first-line indent is suppressed (`Element::RichParagraph.indent_em = Some(0.0)`)
+- `\tolerance=<n>` — honored for PDF output: the last assignment wins (badness units, TeX default 200) and is translated to a glue adjustment-ratio bound via `(n/100).cbrt()` (badness ≈ 100·ratio³); default stays 2.0 when unset. Other backends ignore it
+- `\emergencystretch` — consumed; the third-pass emergency-stretch mechanism is not implemented
+
 ## Hyphenation
 
 Text is hyphenated at line breaks with TeX pattern sets (Liang's algorithm, per-language `\lefthyphenmin`/`\righthyphenmin`): a word that does not fit on the current line is broken at the largest pattern-based hyphenation point that fits, and `-` is drawn at the line end. Mono/code runs and non-alphabetic words are never hyphenated.

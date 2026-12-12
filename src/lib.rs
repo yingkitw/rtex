@@ -212,12 +212,14 @@ impl NativeTexConverter {
     ) -> Result<Vec<u8>, LatexError> {
         let elements = self.parse_content(tex, base_dir);
         let language = output::common::detect_babel_language(tex);
+        let tolerance = output::common::detect_tolerance(tex);
         let bytes = render_elements_in_dir(
             elements.clone(),
             self.options.format,
             base_dir,
             language.as_deref(),
             self.options.tagged_pdf,
+            tolerance,
         )?;
 
         if self.options.keep_intermediate

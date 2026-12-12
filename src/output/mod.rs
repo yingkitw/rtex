@@ -69,7 +69,7 @@ pub fn render_elements(
     elements: Vec<TexElement>,
     format: OutputFormat,
 ) -> Result<Vec<u8>, LatexError> {
-    render_elements_in_dir(elements, format, None, None, false)
+    render_elements_in_dir(elements, format, None, None, false, None)
 }
 
 /// Like [`render_elements`] with an optional base directory for relative images (PDF),
@@ -81,9 +81,10 @@ pub fn render_elements_in_dir(
     image_base: Option<&std::path::Path>,
     language: Option<&str>,
     tagged_pdf: bool,
+    tolerance: Option<f32>,
 ) -> Result<Vec<u8>, LatexError> {
     match format {
-        OutputFormat::Pdf => render_pdf(elements, image_base, language, tagged_pdf),
+        OutputFormat::Pdf => render_pdf(elements, image_base, language, tagged_pdf, tolerance),
         OutputFormat::Html => html::render(&elements, language),
         OutputFormat::Docx => docx::render(&elements, language),
         OutputFormat::Epub => epub::render(&elements, language),
@@ -96,6 +97,7 @@ fn render_pdf(
     image_base: Option<&std::path::Path>,
     language: Option<&str>,
     tagged_pdf: bool,
+    tolerance: Option<f32>,
 ) -> Result<Vec<u8>, LatexError> {
     let mut options = PdfRenderOptions {
         image_base_dir: image_base.map(std::path::Path::to_path_buf),
@@ -108,6 +110,13 @@ fn render_pdf(
         },
         ..Default::default()
     };
+    if let Some(badness) = tolerance {
+        // TeX \tolerance is in badness units (badness ≈ 100·ratio³);
+        // the breaker bounds the glue adjustment ratio directly.
+        options.layout = options
+            .layout
+            .with_paragraph_tolerance((badness / 100.0).cbrt());
+    }
     if language.is_some() || tagged_pdf {
         let mut accessibility = options.accessibility.unwrap_or_default();
         if let Some(lang) = language {
@@ -174,6 +183,7 @@ Hello \textbf{world} and $x^2$.
             None,
             Some("fr"),
             false,
+            None,
         )
         .unwrap();
         let html = String::from_utf8(html_bytes).unwrap();
@@ -185,6 +195,7 @@ Hello \textbf{world} and $x^2$.
             None,
             Some("fr"),
             false,
+            None,
         )
         .unwrap();
         let opf = zip_entry(&epub_bytes, "OEBPS/content.opf");
@@ -208,6 +219,7 @@ Hello \textbf{world} and $x^2$.
             None,
             Some("fr"),
             false,
+            None,
         )
         .unwrap();
         let styles = zip_entry(&bytes, "word/styles.xml");
