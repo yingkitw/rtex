@@ -10,7 +10,7 @@ pub mod pdfrs_pdf;
 
 use crate::error::LatexError;
 use crate::parser::TexElement;
-pub use pdfrs_pdf::{PdfBackend, PdfRenderOptions, render_pdf_bytes};
+pub use pdfrs_pdf::{HyphenationLang, PdfBackend, PdfRenderOptions, render_pdf_bytes};
 
 pub use common::DocumentMeta;
 
@@ -105,8 +105,8 @@ fn render_pdf(
         // no-babel default) plus de/fr/es hyphenate; other languages get no
         // hyphenation (wrong patterns are worse than none).
         hyphenation: match language {
-            None => Some(pdfrs::hyphenate::HyphenationLang::En),
-            Some(l) => pdfrs::hyphenate::HyphenationLang::from_bcp47(l),
+            None => Some(HyphenationLang::En),
+            Some(l) => HyphenationLang::from_bcp47(l),
         },
         ..Default::default()
     };

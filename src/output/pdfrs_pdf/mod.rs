@@ -10,9 +10,9 @@ mod svg;
 
 use std::path::PathBuf;
 
-use pdfrs::elements::Element;
+pub use pdfrs::elements::Element;
 use pdfrs::optimization::{OptimizationProfile, OptimizedPdfGenerator};
-use pdfrs::pdf_generator::{AccessibilityOptions, PageLayout as PdfrsLayout};
+pub use pdfrs::pdf_generator::{AccessibilityOptions, PageLayout};
 
 use crate::error::LatexError;
 use crate::parser::TexElement;
@@ -110,10 +110,50 @@ fn prepend_document_meta(out: &mut Vec<Element>, meta: &DocumentPdfMeta) {
     }
 }
 
+/// Hyphenation pattern language for PDF line breaking.
+///
+/// rtex-owned mirror of the pdfrs pattern sets; converted internally at the
+/// pdfrs boundary so the public API does not expose `pdfrs::` types.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HyphenationLang {
+    /// American English patterns.
+    En,
+    /// German (reformed orthography) patterns.
+    De,
+    /// French patterns.
+    Fr,
+    /// Spanish patterns.
+    Es,
+}
+
+impl HyphenationLang {
+    /// Resolve a BCP-47-ish tag (`en`, `en-US`, `de`, `fr`, `es`, ...) to a
+    /// pattern language. Returns `None` for languages without patterns.
+    pub fn from_bcp47(tag: &str) -> Option<Self> {
+        let primary = tag.split(['-', '_']).next().unwrap_or(tag);
+        match primary.to_ascii_lowercase().as_str() {
+            "en" => Some(Self::En),
+            "de" => Some(Self::De),
+            "fr" => Some(Self::Fr),
+            "es" => Some(Self::Es),
+            _ => None,
+        }
+    }
+
+    fn to_pdfrs(self) -> pdfrs::hyphenate::HyphenationLang {
+        match self {
+            Self::En => pdfrs::hyphenate::HyphenationLang::En,
+            Self::De => pdfrs::hyphenate::HyphenationLang::De,
+            Self::Fr => pdfrs::hyphenate::HyphenationLang::Fr,
+            Self::Es => pdfrs::hyphenate::HyphenationLang::Es,
+        }
+    }
+}
+
 /// Options passed to the pdfrs PDF backend.
 #[derive(Debug, Clone)]
 pub struct PdfRenderOptions {
-    pub layout: PdfrsLayout,
+    pub layout: PageLayout,
     pub font: String,
     pub base_font_size: f32,
     pub image_base_dir: Option<PathBuf>,
@@ -122,7 +162,7 @@ pub struct PdfRenderOptions {
     /// TeX hyphenates English by default, so this defaults to `Some(En)`;
     /// the render path maps the babel language to the available pattern
     /// sets (`None` = hyphenation off).
-    pub hyphenation: Option<pdfrs::hyphenate::HyphenationLang>,
+    pub hyphenation: Option<HyphenationLang>,
 }
 
 impl Default for PdfRenderOptions {
@@ -131,12 +171,12 @@ impl Default for PdfRenderOptions {
             // LaTeX article class indents paragraphs by ~1.5em (15pt at
             // 10pt type); suppressed for the first paragraph after a
             // heading, as in LaTeX.
-            layout: PdfrsLayout::portrait().with_paragraph_indent_em(1.5),
+            layout: PageLayout::portrait().with_paragraph_indent_em(1.5),
             font: "Helvetica".to_string(),
             base_font_size: 11.0,
             image_base_dir: None,
             accessibility: None,
-            hyphenation: Some(pdfrs::hyphenate::HyphenationLang::En),
+            hyphenation: Some(HyphenationLang::En),
         }
     }
 }
@@ -173,7 +213,7 @@ pub fn render_pdfrs_element_bytes(
         .with_layout(options.layout)
         .with_font(&options.font)
         .with_font_size(options.base_font_size)
-        .with_hyphenation(options.hyphenation);
+        .with_hyphenation(options.hyphenation.map(HyphenationLang::to_pdfrs));
     if let Some(base) = options.image_base_dir {
         generator = generator.with_image_base_dir(base);
     }
