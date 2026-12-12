@@ -1121,7 +1121,9 @@ dependencies = [
 
 [[package]]
 name = "pdfrs"
-version = "0.2.3"
+version = "0.2.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5c793c922cabdc4382f5f810f66d6b420125a67780206117a88d2c374aee6b15"
 dependencies = [
  "aes",
  "cbc",
